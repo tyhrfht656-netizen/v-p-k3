@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>thanhnhatx • K3 Full Brain HTML v18.0 (Chuẩn Cầu + Backtest 60 Ván + Thép G1-G3)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #070b14;
+      color: #f8fafc;
+      overscroll-behavior: none;
+    }
+
+    #game-frame {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      border: 0;
+      z-index: 1;
+      background: #070b14;
+    }
+
+    #robot-widget {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 8px) + 8px);
+      right: calc(env(safe-area-inset-right, 8px) + 8px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #robot-bubble {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(56, 189, 248, 0.95);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+      text-align: center;
+      pointer-events: none;
+      min-width: 285px;
+      max-width: 430px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    #robot-bubble.step2 {
+      border-color: rgba(245, 158, 11, 0.98);
+      background: rgba(69, 26, 3, 0.96);
+    }
+
+    #robot-bubble.step3 {
+      border-color: rgba(239, 68, 68, 0.98);
+      background: rgba(69, 10, 10, 0.97);
+    }
+
+    #robot-bubble.reverse {
+      border-color: rgba(192, 132, 252, 0.95);
+    }
+
+    .bubble-issue {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #38bdf8;
+      line-height: 1.15;
+      margin-bottom: 2px;
+    }
+
+    #robot-bubble.step2 .bubble-issue { color: #fcd34d; }
+    #robot-bubble.step3 .bubble-issue { color: #fca5a5; }
+
+    .bubble-pred {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fde047;
+      line-height: 1.25;
+    }
+
+    .bubble-pattern {
+      font-size: 10px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-top: 2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bubble-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bubble-analysis {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #67e8f9;
+      margin-top: 2px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bot-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #robot-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(56, 189, 248, 0.9);
+      background: radial-gradient(circle at 30% 25%, #38bdf8, #1d4ed8 65%, #0f172a);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.55);
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: robotFloat 2.6s ease-in-out infinite;
+    }
+
+    #robot-btn.dragging {
+      animation: none;
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+
+    #robot-btn:active { transform: scale(0.94); }
+
+    #history-toggle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(250, 204, 21, 0.88);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fde047;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #history-toggle-btn:active { transform: scale(0.92); }
+
+    #history-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes robotFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .robot-svg { width: 42px; height: 42px; overflow: visible; pointer-events: none; }
+    .robot-antenna-tip { animation: blinkTip 1.4s infinite alternate; }
+    @keyframes blinkTip { 0% { fill: #facc15; } 100% { fill: #22c55e; } }
+    .robot-eye { transform-origin: center; animation: eyeBlink 3.6s infinite; }
+    @keyframes eyeBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+
+    #history-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 8px;
+      padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 8px);
+    }
+
+    #history-modal.hidden { display: none; }
+
+    .history-sheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 92dvh;
+      background: #0f172a;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .sheet-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sheet-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sheet-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+    .sheet-btn {
+      padding: 6px 9px;
+      min-height: 30px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0f172a;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .sheet-btn:active { transform: scale(0.95); }
+    .sheet-btn.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+    .diag-bar {
+      padding: 5px 12px;
+      font-size: 10.5px;
+      color: #93c5fd;
+      background: rgba(15, 23, 42, 0.98);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #0b1120;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 4px 6px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      padding: 7px 3px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #38bdf8;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .tab-pane.active { display: flex; }
+
+    .strategy-control-bar {
+      padding: 8px 12px;
+      background: #0b1324;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .strat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+
+    .model-bar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .m-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 5px 5px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .m-box.highlight {
+      border-color: #22c55e;
+      background: rgba(20, 83, 45, 0.35);
+    }
+
+    .m-lbl { font-size: 9px; color: #94a3b8; font-weight: 700; }
+    .m-val { font-size: 10.5px; font-weight: 800; margin-top: 2px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-sub { font-size: 8.5px; color: #64748b; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .analysis-banner {
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      color: #bae6fd;
+      line-height: 1.38;
+    }
+
+    .pattern-telemetry-box {
+      padding: 8px 12px;
+      background: #081226;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .pt-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 8px;
+      padding: 5px 8px;
+      min-width: 0;
+    }
+
+    .pt-lbl { font-size: 9px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.2px; }
+    .pt-val { font-size: 10.5px; font-weight: 800; color: #38bdf8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pt-val.gold { color: #fde047; }
+    .pt-val.green { color: #4ade80; }
+    .pt-val.purple { color: #c084fc; }
+
+    .road-strip-box {
+      padding: 7px 12px;
+      background: #09101f;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .road-strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 700;
+      gap: 6px;
+    }
+
+    .road-strip-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .dot-bead {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .dot-tai { background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.65); }
+    .dot-xiu { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.65); }
+    .dot-num { font-size: 8px; font-weight: 700; opacity: 0.92; }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 12px;
+      background: #0b1120;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      text-align: center;
+    }
+
+    .sum-item { background: rgba(30, 41, 59, 0.78); border-radius: 10px; padding: 6px 4px; }
+    .sum-label { font-size: 9.5px; color: #94a3b8; }
+    .sum-val { font-size: 12.5px; font-weight: 800; margin-top: 2px; }
+    .sum-win { color: #4ade80; }
+    .sum-lose { color: #f87171; }
+    .sum-rate { color: #fde047; }
+    .sum-pnl { color: #38bdf8; }
+
+    .history-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+
+    .hist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+    }
+
+    .hist-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .hist-issue { font-weight: 800; color: #38bdf8; font-size: 11.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .hist-tag { display: inline-block; font-size: 9.5px; font-weight: 700; color: #fde047; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.3); padding: 1px 5px; border-radius: 5px; }
+    .hist-tag.step { color: #f9a8d4; background: rgba(236, 72, 153, 0.16); border-color: rgba(236, 72, 153, 0.4); }
+    .hist-tag.pivot { color: #67e8f9; background: rgba(6, 182, 212, 0.16); border-color: rgba(6, 182, 212, 0.45); }
+    .hist-meta-sub { font-size: 10px; color: #93c5fd; line-height: 1.3; }
+    .hist-detail { font-size: 11px; color: #e2e8f0; line-height: 1.35; word-break: break-word; }
+
+    .hist-badge { padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .badge-win { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .badge-lose { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .empty-msg { text-align: center; color: #94a3b8; font-size: 12px; padding: 20px 8px; line-height: 1.45; }
+
+    .doc-wrap { padding: 10px 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .doc-card { background: #0b1324; border: 1px solid #23355c; border-radius: 12px; padding: 11px 12px; }
+    .doc-card h3 { font-size: 12.5px; color: #00e5ff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(35, 53, 92, 0.7); padding-bottom: 6px; gap: 6px; }
+    .doc-badge { background: #14203b; border: 1px solid #00e5ff; color: #00e5ff; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+    .doc-list { padding-left: 16px; font-size: 11.5px; color: #e2e8f0; line-height: 1.45; }
+    .doc-list li { margin-bottom: 5px; }
+    .hl-g { color: #4ade80; font-weight: 700; }
+    .hl-a { color: #fbbf24; font-weight: 700; }
+    .hl-r { color: #f87171; font-weight: 700; }
+    .hl-c { color: #38bdf8; font-weight: 700; }
+
+    .strat-card { background: #14203b; border: 1px solid #23355c; border-radius: 10px; padding: 8px 10px; margin-bottom: 7px; }
+    .strat-card.champ { border-color: #22c55e; background: rgba(20, 83, 45, 0.28); }
+    .strat-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: #fde047; margin-bottom: 4px; gap: 6px; }
+    .strat-meta { font-size: 10px; color: #cbd5e1; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <script>
+    window.APP_CONFIG = {
+      gameUrl: "https://820005.com/#/register?invitationCode=75617725709",
+      api: {
+        stateUrl: (ts = Date.now()) =>
+          `https://draw.ar-lottery01.com/K3/K3_1M.json?ts=${ts}`,
+        historyPageUrl: (pageNo = 1, pageSize = 100, ts = Date.now()) =>
+          `https://draw.ar-lottery01.com/K3/K3_1M/GetHistoryIssuePage.json?pageNo=${pageNo}&pageSize=${pageSize}&ts=${ts}`,
+        timeoutMs: 5500,
+        pollIntervalMs: 1600
+      }
+    };
+  </script>
+
+  <iframe
+    id="game-frame"
+    src="https://820005.com/#/register?invitationCode=75617725709"
+    allow="fullscreen; autoplay; clipboard-write"
+  ></iframe>
+
+  <div id="robot-widget">
+    <div id="robot-bubble">
+      <div class="bubble-issue">#-- • K3 Full Brain HTML v18.0</div>
+      <div class="bubble-pred">Đang nạp K3 1M...</div>
+      <div class="bubble-pattern">Cầu Phân Tầng + Backtest 60 Ván Thực Tế • Thép G1→G2→G3</div>
+      <div class="bubble-sub">Bệt • 1-1 • 2-1 • 3-1 • 2-2 • 2-3 • 3-3 • 3-4 • 4-4 • 1-2-3-2-1 • 2-1-1-2 • 3-1-1-3</div>
+      <div class="bubble-analysis">Phân tích: Đang quét cầu ưu tiên &amp; hiệu suất 60 ván gần nhất...</div>
+    </div>
+
+    <div class="bot-controls-row">
+      <button id="history-toggle-btn" title="Mở bảng Điều Khiển & Chiến Lược" aria-label="Mở bảng Điều Khiển">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l4 2" />
+        </svg>
+        <span id="history-badge">0</span>
+      </button>
+
+      <button id="robot-btn" title="Kéo để di chuyển trên màn hình" aria-label="Kéo để di chuyển robot">
+        <svg class="robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="32" y1="6" x2="32" y2="15" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" />
+          <circle class="robot-antenna-tip" cx="32" cy="5" r="4" fill="#facc15" />
+          <rect x="7" y="24" width="6" height="14" rx="3" fill="#38bdf8" />
+          <rect x="51" y="24" width="6" height="14" rx="3" fill="#38bdf8" />
+          <rect x="13" y="15" width="38" height="32" rx="11" fill="#0f172a" stroke="#e0f2fe" stroke-width="2.5" />
+          <rect x="18" y="21" width="28" height="18" rx="6" fill="#020617" />
+          <circle class="robot-eye" cx="26" cy="30" r="3.6" fill="#38bdf8" />
+          <circle class="robot-eye" cx="38" cy="30" r="3.6" fill="#38bdf8" />
+          <path d="M26 35.5C28 37.2 36 37.2 38 35.5" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" />
+          <rect x="24" y="49" width="16" height="6" rx="3" fill="#38bdf8" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="history-modal" class="hidden">
+    <div class="history-sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span>K3 Full Brain v18.0 • Cầu Phân Tầng &amp; Backtest 60 Ván</span>
+        </div>
+        <div class="sheet-actions">
+          <button id="export-csv-btn" class="sheet-btn">Xuất CSV</button>
+          <button id="clear-history-btn" class="sheet-btn danger">Reset</button>
+          <button id="close-history-btn" class="sheet-btn">Đóng</button>
+        </div>
+      </div>
+
+      <div id="diag-bar" class="diag-bar">API: Đang kiểm tra K3 1M...</div>
+
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="live">📊 Chốt &amp; Thép</button>
+        <button class="tab-btn" data-tab="bridges">🌉 Full Cầu</button>
+        <button class="tab-btn" data-tab="strategies">🏆 10 Strategy</button>
+        <button class="tab-btn" data-tab="math">🧠 Cơ Chế v18</button>
+        <button class="tab-btn" data-tab="debug">🛠️ Debug</button>
+      </div>
+
+      <div id="tab-live" class="tab-pane active">
+        <div class="strategy-control-bar">
+          <div class="strat-row">
+            <span id="engine-mode-pill" class="status-pill">G1 • Mức 1.0 đv</span>
+            <span id="engine-status-pill" class="status-pill" style="color:#fde047;border-color:rgba(250,204,21,0.45);background:rgba(250,204,21,0.12);">Hướng Cầu: CHUẨN</span>
+          </div>
+
+          <div class="model-bar-grid">
+            <div class="m-box">
+              <div class="m-lbl">Nhịp Thép</div>
+              <div id="m-val-step" class="m-val" style="color:#f472b6;">G1 (1.0đv)</div>
+              <div id="m-sub-step" class="m-sub">G1→G2→G3</div>
+            </div>
+            <div class="m-box">
+              <div class="m-lbl">Bẻ Cầu G2/G3</div>
+              <div id="m-val-pivot" class="m-val" style="color:#38bdf8;">CHƯA CẦN</div>
+              <div id="m-sub-pivot" class="m-sub">Soi cấu trúc</div>
+            </div>
+            <div class="m-box">
+              <div class="m-lbl">Champion (60v)</div>
+              <div id="m-val-champ" class="m-val" style="color:#4ade80;">--</div>
+              <div id="m-sub-champ" class="m-sub">WR20: --%</div>
+            </div>
+            <div class="m-box highlight">
+              <div class="m-lbl">Chốt Phiên</div>
+              <div id="m-val-final" class="m-val" style="color:#fde047;">--</div>
+              <div id="m-sub-final" class="m-sub">Conf: --%</div>
+            </div>
+          </div>
+
+          <div id="analysis-summary-box" class="analysis-banner">
+            <b>🧠 Bộ máy v18.0:</b> Loại bỏ nhiễu cộng dồn giữa các cầu, ưu tiên cầu cấu trúc bậc cao nhất và tự động chấm điểm 10 Strategy trên 60 ván thực tế gần nhất.
+          </div>
+        </div>
+
+        <div class="pattern-telemetry-box">
+          <div class="pt-grid">
+            <div class="pt-card">
+              <div class="pt-lbl">💰 Trạng Thái Chu Kỳ Thép</div>
+              <div id="pt-part-step" class="pt-val gold">G1 (1.0 đv) • Vốn chờ: 0.0đv</div>
+            </div>
+            <div class="pt-card">
+              <div class="pt-lbl">🧭 Cầu Chủ Đạo &amp; Xử Lý G2/G3</div>
+              <div id="pt-part-pivot" class="pt-val">Đang theo cầu ưu tiên</div>
+            </div>
+            <div class="pt-card">
+              <div class="pt-lbl">🎯 Champion &amp; Phong Độ 20v</div>
+              <div id="pt-part-champ" class="pt-val green">--</div>
+            </div>
+            <div class="pt-card">
+              <div class="pt-lbl">🌉 Cầu Kích Hoạt &amp; Toán Sâu</div>
+              <div id="pt-part-math" class="pt-val purple">--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="road-strip-box">
+          <div class="road-strip-head">
+            <span>24 TAY GẦN NHẤT (Cũ → Mới: Bên phải là tay vừa về)</span>
+            <span id="block-summary">Nhịp: --</span>
+          </div>
+          <div id="road-strip-dots" class="road-strip-dots"></div>
+        </div>
+
+        <div class="summary-bar">
+          <div class="sum-item">
+            <div class="sum-label">THẮNG (W)</div>
+            <div id="stat-win" class="sum-val sum-win">0</div>
+          </div>
+          <div class="sum-item">
+            <div class="sum-label">THUA (L)</div>
+            <div id="stat-lose" class="sum-val sum-lose">0</div>
+          </div>
+          <div class="sum-item">
+            <div class="sum-label">TỈ LỆ ĐÚNG</div>
+            <div id="stat-rate" class="sum-val sum-rate">0.0%</div>
+          </div>
+          <div class="sum-item">
+            <div class="sum-label">LÃI / LỖ RÒNG</div>
+            <div id="stat-pnl" class="sum-val sum-pnl">+0.00 đv</div>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list">
+          <div class="empty-msg">Chưa có chu kỳ nào hoàn tất. Gãy G1/G2 sẽ thép tiếp tới G3; chỉ khi ăn ở G1/G2/G3 hoặc gãy đủ 3 tay mới cập nhật lịch sử &amp; tổng thắng/thua rồi reset về G1.</div>
+        </div>
+      </div>
+
+      <div id="tab-bridges" class="tab-pane">
+        <div class="doc-wrap">
+          <div class="doc-card">
+            <h3>
+              <span>🌉 Trạng Thái Cầu Phân Tầng Ưu Tiên (v18.0)</span>
+              <span class="doc-badge">Không Nhiễu</span>
+            </h3>
+            <div id="bridges-live-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-strategies" class="tab-pane">
+        <div class="doc-wrap">
+          <div class="doc-card">
+            <h3>
+              <span>🏆 Backtest 10 Strategy Trên Từng Ván Thực Tế</span>
+              <span class="doc-badge">15 / 30 / 60 Ván</span>
+            </h3>
+            <div id="strategy-stats-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-math" class="tab-pane">
+        <div class="doc-wrap">
+          <div class="doc-card">
+            <h3>
+              <span>🧠 Nâng Cấp Khắc Phục Sai Cầu (v18.0)</span>
+              <span class="doc-badge">v18.0</span>
+            </h3>
+            <div id="deep-math-telemetry" style="margin-bottom:10px;font-size:11px;color:#bae6fd;line-height:1.45;"></div>
+            <ul class="doc-list">
+              <li><span class="hl-c">1. Cầu Phân Tầng Không Cộng Dồn Nhiễu:</span> Mỗi thời điểm chỉ chọn <b>1 Cầu Chủ Đạo</b> có bậc cấu trúc cao nhất làm trục chính; các tín hiệu phụ chỉ được cộng thêm điểm khi <b>đồng thuận</b> cùng cửa với cầu chủ đạo.</li>
+              <li><span class="hl-g">2. Backtest Từng Ván Trên 60 Kỳ Thực Tế:</span> Thay vì chỉ chấm điểm 10 Strategy sau khi kết thúc chu kỳ G1–G3, hệ thống mô phỏng lại toàn bộ 60 ván gần nhất từ API để biết Strategy nào đang ăn thông từng tay.</li>
+              <li><span class="hl-a">3. Chuẩn Hóa Cầu 2 Chiều &amp; Điểm Vào Lệnh:</span> Bổ sung đầy đủ chiều Xỉu cho Cầu Nhảy Cóc (3–5 Xỉu + 1 Tài), chuẩn hóa Cầu 1-1 từ 4 nhịp trở lên để tránh vào sớm khi cầu mới chỉ nhảy 1-2 tay.</li>
+              <li><span class="hl-r">4. Bẻ Cầu G2/G3 Có Điều Kiện:</span> Chỉ bẻ sang cửa đối diện ở G2/G3 khi cầu chủ đạo thực tế vừa chuyển pha ngược với chốt gốc, tránh tình trạng tự bẻ gãy cầu đang chạy đẹp.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-debug" class="tab-pane">
+        <div class="doc-wrap">
+          <div class="doc-card">
+            <h3>
+              <span>🛠️ Debug Output &amp; Trạng Thái Chu Kỳ G1-G3</span>
+              <span class="doc-badge" id="debug-champ-badge">--</span>
+            </h3>
+            <pre id="debug-json-box" style="background:#070b16;border:1px solid #23355c;border-radius:8px;padding:8px;font-size:10px;color:#86efac;overflow-x:auto;white-space:pre-wrap;word-break:break-word;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TAI = "Tài";
+    const XIU = "Xỉu";
+
+    // G1 = 1.0đv | G2 = 2.2đv | G3 = 4.8đv
+    const MARTINGALE_STEPS = [1.0, 2.2, 4.8];
+
+    const STRATEGY_NAMES = [
+      "FOLLOW_LAST",
+      "REVERSE_LAST",
+      "ALTERNATING_PATTERN",
+      "RUN_BREAK",
+      "RUN_FOLLOW",
+      "BIAS_MEAN_REVERSION",
+      "BIAS_MOMENTUM",
+      "MARKOV_TRANSITION",
+      "BRIDGE_MASTER",
+      "RANDOM_BALANCED_FALLBACK"
+    ];
+
+    const APP_CFG = window.APP_CONFIG || {};
+    const GAME_URL = APP_CFG.gameUrl || "https://820005.com/#/register?invitationCode=75617725709";
+    const K3_API = {
+      state: (ts = Date.now()) =>
+        typeof APP_CFG.api?.stateUrl === "function"
+          ? APP_CFG.api.stateUrl(ts)
+          : `https://draw.ar-lottery01.com/K3/K3_1M.json?ts=${ts}`,
+      historyPage: (pageNo = 1, pageSize = 100, ts = Date.now()) =>
+        typeof APP_CFG.api?.historyPageUrl === "function"
+          ? APP_CFG.api.historyPageUrl(pageNo, pageSize, ts)
+          : `https://draw.ar-lottery01.com/K3/K3_1M/GetHistoryIssuePage.json?pageNo=${pageNo}&pageSize=${pageSize}&ts=${ts}`,
+      timeoutMs: Number(APP_CFG.api?.timeoutMs) || 5500,
+      pollIntervalMs: Number(APP_CFG.api?.pollIntervalMs) || 1600
+    };
+
+    const PAYOUT = 0.95;
+
+    const STORAGE_KEY = "k3_v180_logs";
+    const STATE_KEY = "k3_v180_state";
+    const SETTLED_SEQ_KEY = "k3_v180_settled";
+    const LAST_KEY_STORAGE = "k3_v180_last_key";
+    const ACTIVE_PRED_KEY = "k3_v180_active_pred";
+    const WIDGET_POS_KEY = "k3_v180_widget_pos";
+
+    const gameFrame = document.getElementById("game-frame");
+    const robotWidget = document.getElementById("robot-widget");
+    const robotBtn = document.getElementById("robot-btn");
+    const robotBubble = document.getElementById("robot-bubble");
+    const historyToggleBtn = document.getElementById("history-toggle-btn");
+    const historyBadge = document.getElementById("history-badge");
+    const historyModal = document.getElementById("history-modal");
+    const closeHistoryBtn = document.getElementById("close-history-btn");
+    const clearHistoryBtn = document.getElementById("clear-history-btn");
+    const exportCsvBtn = document.getElementById("export-csv-btn");
+    const diagBar = document.getElementById("diag-bar");
+    const roadStripDots = document.getElementById("road-strip-dots");
+    const blockSummary = document.getElementById("block-summary");
+    const historyList = document.getElementById("history-list");
+    const analysisSummaryBox = document.getElementById("analysis-summary-box");
+
+    const engineModePill = document.getElementById("engine-mode-pill");
+    const engineStatusPill = document.getElementById("engine-status-pill");
+    const mValStep = document.getElementById("m-val-step");
+    const mSubStep = document.getElementById("m-sub-step");
+    const mValPivot = document.getElementById("m-val-pivot");
+    const mSubPivot = document.getElementById("m-sub-pivot");
+    const mValChamp = document.getElementById("m-val-champ");
+    const mSubChamp = document.getElementById("m-sub-champ");
+    const mValFinal = document.getElementById("m-val-final");
+    const mSubFinal = document.getElementById("m-sub-final");
+
+    const ptPartStep = document.getElementById("pt-part-step");
+    const ptPartPivot = document.getElementById("pt-part-pivot");
+    const ptPartChamp = document.getElementById("pt-part-champ");
+    const ptPartMath = document.getElementById("pt-part-math");
+
+    const statWinEl = document.getElementById("stat-win");
+    const statLoseEl = document.getElementById("stat-lose");
+    const statRateEl = document.getElementById("stat-rate");
+    const statPnlEl = document.getElementById("stat-pnl");
+
+    gameFrame.src = GAME_URL;
+
+    function safeReadStorage(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function safeWriteStorage(key, value) {
+      try { localStorage.setItem(key, value); } catch {}
+    }
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
+    function compareIssues(a, b) {
+      const sa = String(a || "").trim();
+      const sb = String(b || "").trim();
+      if (sa === sb) return 0;
+      if (/^\d+$/.test(sa) && /^\d+$/.test(sb)) {
+        try {
+          const ba = BigInt(sa);
+          const bb = BigInt(sb);
+          return ba < bb ? -1 : (ba > bb ? 1 : 0);
+        } catch {}
+      }
+      return sa.localeCompare(sb);
+    }
+
+    function formatSignedPnl(val) {
+      const n = Number(val) || 0;
+      return `${n >= 0 ? "+" : ""}${n.toFixed(2)} đv`;
+    }
+
+    function normalizeSideToken(rawVal) {
+      const s = String(rawVal ?? "").trim().toUpperCase();
+      if (s === "L" || s === "LON" || s === "LỚN" || s === "BIG" || s === "T" || s === "TAI" || s === "TÀI") return TAI;
+      if (s === "N" || s === "NHO" || s === "NHỎ" || s === "SMALL" || s === "X" || s === "XIU" || s === "XỈU") return XIU;
+      return null;
+    }
+
+    function oppositeSide(side) {
+      return side === TAI ? XIU : TAI;
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function calcMean(values) {
+      if (!Array.isArray(values) || values.length === 0) return 0;
+      return values.reduce((sum, v) => sum + v, 0) / values.length;
+    }
+
+    function stDev(values) {
+      if (!Array.isArray(values) || values.length < 2) return 0;
+      const avg = calcMean(values);
+      const variance = values.reduce((acc, v) => acc + Math.pow(v - avg, 2), 0) / values.length;
+      return Math.sqrt(variance);
+    }
+
+    function loadSettledHistory() {
+      try {
+        const raw = safeReadStorage(SETTLED_SEQ_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.slice(-600) : [];
+      } catch { return []; }
+    }
+    function saveSettledHistory() {
+      safeWriteStorage(SETTLED_SEQ_KEY, JSON.stringify(settledHistory.slice(-600)));
+    }
+
+    function loadLastSeenSettledKey() { return safeReadStorage(LAST_KEY_STORAGE) || ""; }
+    function saveLastSeenSettledKey(key) { safeWriteStorage(LAST_KEY_STORAGE, key || ""); }
+
+    function loadActivePrediction() {
+      try {
+        const raw = safeReadStorage(ACTIVE_PRED_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === "object" && parsed.issue ? parsed : null;
+      } catch { return null; }
+    }
+    function saveActivePrediction(pred) {
+      if (!pred || !pred.issue || pred.issue === "--") {
+        safeRemoveStorage(ACTIVE_PRED_KEY);
+        return;
+      }
+      safeWriteStorage(ACTIVE_PRED_KEY, JSON.stringify(pred));
+    }
+
+    function loadEvalHistory() {
+      try {
+        const raw = safeReadStorage(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function saveEvalHistory() {
+      safeWriteStorage(STORAGE_KEY, JSON.stringify(evalHistory.slice(0, 400)));
+    }
+
+    function createDefaultState() {
+      return {
+        netPnl: 0.0,
+        championStrategy: "BRIDGE_MASTER",
+        stepIndex: 0,
+        cycleSpent: 0.0,
+        cycleSteps: [],
+        cycleStartIssue: null,
+        lastFailedPred: null,
+        lastFailedActual: null,
+        lastFailedBridgeCode: null,
+        lastUpdated: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = safeReadStorage(STATE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && typeof parsed === "object") {
+          return {
+            ...createDefaultState(),
+            ...parsed,
+            netPnl: Number(parsed.netPnl) || 0,
+            stepIndex: Math.min(2, Math.max(0, Number(parsed.stepIndex) || 0)),
+            cycleSpent: Math.max(0, Number(parsed.cycleSpent) || 0),
+            cycleSteps: Array.isArray(parsed.cycleSteps) ? parsed.cycleSteps : [],
+            championStrategy: parsed.championStrategy || "BRIDGE_MASTER"
+          };
+        }
+      } catch {}
+      return createDefaultState();
+    }
+
+    function saveState() {
+      safeWriteStorage(STATE_KEY, JSON.stringify(engineState));
+    }
+
+    const settledHistory = loadSettledHistory();
+    let evalHistory = loadEvalHistory();
+    let engineState = loadState();
+    let activePrediction = loadActivePrediction();
+    let lastSeenSettledKey = loadLastSeenSettledKey();
+    let outcomeAlertUntil = 0;
+    let outcomeMessage = null;
+    let resetAlertTimer = null;
+    let isPolling = false;
+    let diagText = "API: Đang kiểm tra K3 1M...";
+    let currentEndTimeMs = 0;
+    let pollTimerId = null;
+
+    function recalculateNetPnl() {
+      let total = 0;
+      for (const item of evalHistory) {
+        if (typeof item.cyclePnl === "number" && !Number.isNaN(item.cyclePnl)) {
+          total += item.cyclePnl;
+        } else {
+          const stake = Number(item.stake) || 1.0;
+          if (item.correct === true) total += stake * PAYOUT;
+          else if (item.correct === false) total -= stake;
+        }
+      }
+      engineState.netPnl = +total.toFixed(2);
+      saveState();
+    }
+    recalculateNetPnl();
+
+    // =========================================================================
+    // 1. NHẬN DIỆN FULL 16+ CÔNG THỨC CẦU K3 PHÂN TẦNG ƯU TIÊN (KHÔNG NHIỄU)
+    // =========================================================================
+    function matchTailExact(seq, patternLetters) {
+      const m = patternLetters.length;
+      if (seq.length < m) return false;
+      for (let i = 0; i < m; i++) {
+        const expected = patternLetters[i] === "T" ? TAI : XIU;
+        if (seq[seq.length - m + i] !== expected) return false;
+      }
+      return true;
+    }
+
+    function detectAllK3Bridges(seq) {
+      const n = seq.length;
+      const lastResult = n > 0 ? seq[n - 1] : null;
+      const revLast = lastResult ? oppositeSide(lastResult) : TAI;
+
+      const blocks = [];
+      for (const r of seq) {
+        if (!blocks.length || blocks[blocks.length - 1][0] !== r) blocks.push([r, 1]);
+        else blocks[blocks.length - 1][1]++;
+      }
+      const bLen = blocks.length;
+      const b1 = bLen >= 1 ? blocks[bLen - 1] : null;
+      const b2 = bLen >= 2 ? blocks[bLen - 2] : null;
+      const b3 = bLen >= 3 ? blocks[bLen - 3] : null;
+      const b4 = bLen >= 4 ? blocks[bLen - 4] : null;
+      const b5 = bLen >= 5 ? blocks[bLen - 5] : null;
+
+      // 1. CẦU BỆT RỒNG (từ 4 tay trở lên bám bệt mạnh; 3 tay là bệt khởi đầu)
+      let betDragonSignal = null;
+      if (b1 && b1[1] >= 3) {
+        const len = b1[1];
+        const isDragon = len >= 5;
+        betDragonSignal = {
+          priority: isDragon ? 100 : 72,
+          code: isDragon ? "BET_RONG" : "BET_3_TAY",
+          side: b1[0],
+          len,
+          isDragon,
+          pushZone: len >= 3 && len <= 10,
+          weight: isDragon ? 2.4 : 1.5,
+          desc: isDragon
+            ? `Cầu Bệt Rồng ${b1[0]} (${len} tay liên tiếp) -> bám bệt ${b1[0]}`
+            : `Cầu Bệt ${b1[0]} (${len} tay) -> theo đà ${b1[0]}`
+        };
+      }
+
+      // 2. CẦU ĐẢO ĐỐI XỨNG GƯƠNG (2-1-1-2) & (3-1-1-3)
+      let mirrorSymmetrySignal = null;
+      if (b4 && b3 && b2 && b1 && b4[1] === 2 && b3[1] === 1 && b2[1] === 1 && b1[1] === 1 && b3[0] === b1[0]) {
+        mirrorSymmetrySignal = {
+          priority: 95,
+          code: "CAU_DAO_2_1_1_2",
+          side: b1[0],
+          weight: 2.2,
+          desc: `Cầu Đảo Đối Xứng 2-1-1-2 (${b4[0][0]}2-${b3[0][0]}1-${b2[0][0]}1-${b1[0][0]}1) -> chốt tay 2 ${b1[0]}`
+        };
+      } else if (b4 && b3 && b2 && b1 && b4[1] === 3 && b3[1] === 1 && b2[1] === 1 && b1[1] >= 1 && b1[1] <= 2 && b3[0] === b1[0]) {
+        mirrorSymmetrySignal = {
+          priority: 96,
+          code: "CAU_DAO_3_1_1_3",
+          side: b1[0],
+          weight: 2.25,
+          desc: `Cầu Đảo Đối Xứng 3-1-1-3 (${b4[0][0]}3-${b3[0][0]}1-${b2[0][0]}1-${b1[0][0]}${b1[1]}) -> kéo đủ 3 ${b1[0]}`
+        };
+      }
+
+      // 3. CẦU KIM TỰ THÁP 1-2-3-2-1 / 3-2-1-2-3 / 1-2-3 / 3-2-1
+      let pyramid123Signal = null;
+      if (b4 && b3 && b2 && b1 && b4[1] === 1 && b3[1] === 2 && b2[1] === 3 && b1[1] === 1) {
+        pyramid123Signal = {
+          priority: 93,
+          code: "CAU_1_2_3_2_1_XUONG2",
+          side: b1[0],
+          weight: 2.15,
+          desc: `Cầu Kim Tự Tháp 1-2-3-2-1 (${b4[0][0]}1-${b3[0][0]}2-${b2[0][0]}3-${b1[0][0]}1) -> chốt tay 2 ${b1[0]}`
+        };
+      } else if (b4 && b3 && b2 && b1 && b4[1] === 1 && b3[1] === 2 && b2[1] === 3 && b1[1] === 2) {
+        const nextSide = oppositeSide(b1[0]);
+        pyramid123Signal = {
+          priority: 94,
+          code: "CAU_1_2_3_2_1_CHOT1",
+          side: nextSide,
+          weight: 2.2,
+          desc: `Cầu Kim Tự Tháp 1-2-3-2-1 (${b4[0][0]}1-${b3[0][0]}2-${b2[0][0]}3-${b1[0][0]}2) -> đảo tay cuối ${nextSide}`
+        };
+      } else if (b3 && b2 && b1 && b3[1] === 1 && b2[1] === 2 && b1[1] >= 1 && b1[1] <= 3) {
+        const side = b1[1] < 3 ? b1[0] : oppositeSide(b1[0]);
+        pyramid123Signal = {
+          priority: 88,
+          code: "CAU_1_2_3",
+          side,
+          weight: 1.9,
+          desc: b1[1] < 3
+            ? `Cầu 1-2-3 (${b3[0][0]}1-${b2[0][0]}2-${b1[0][0]}${b1[1]}) -> kéo đủ 3 ${side}`
+            : `Đỉnh Cầu 1-2-3 (${b3[0][0]}1-${b2[0][0]}2-${b1[0][0]}3) -> đảo xuống ${side}`
+        };
+      } else if (b4 && b3 && b2 && b1 && b4[1] === 3 && b3[1] === 2 && b2[1] === 1 && b1[1] === 1) {
+        pyramid123Signal = {
+          priority: 92,
+          code: "CAU_3_2_1_2_3_LEN2",
+          side: b1[0],
+          weight: 2.1,
+          desc: `Cầu 3-2-1-2-3 (${b4[0][0]}3-${b3[0][0]}2-${b2[0][0]}1-${b1[0][0]}1) -> lên tay 2 ${b1[0]}`
+        };
+      } else if (b3 && b2 && b1 && b3[1] === 3 && b2[1] === 2 && b1[1] === 1) {
+        const side = oppositeSide(b1[0]);
+        pyramid123Signal = {
+          priority: 86,
+          code: "CAU_3_2_1",
+          side,
+          weight: 1.85,
+          desc: `Cầu 3-2-1 (${b3[0][0]}3-${b2[0][0]}2-${b1[0][0]}1) -> đảo sang ${side}`
+        };
+      }
+
+      // 4. CẦU TĂNG TIẾN (1-1, 2-1, 3-1)
+      let progressive1231Signal = null;
+      if (b4 && b3 && b2 && b1 && b4[1] === 1 && b3[1] === 1 && b2[1] === 2 && b1[1] === 1 && b4[0] === b2[0]) {
+        progressive1231Signal = {
+          priority: 90,
+          code: "CAU_11_21_31_KHOI3",
+          side: b2[0],
+          weight: 2.0,
+          desc: `Cầu Tăng Tiến 1-1, 2-1, 3-1 (${b4[0][0]}1-${b3[0][0]}1-${b2[0][0]}2-${b1[0][0]}1) -> mở nhịp 3 ${b2[0]}`
+        };
+      } else if (b5 && b4 && b3 && b2 && b1 && b5[1] === 1 && b4[1] === 1 && b3[1] === 2 && b2[1] === 1 && b1[1] >= 1 && b1[1] <= 2 && b3[0] === b1[0]) {
+        progressive1231Signal = {
+          priority: 91,
+          code: "CAU_11_21_31_KEO3",
+          side: b1[0],
+          weight: 2.05,
+          desc: `Cầu 1-1, 2-1, 3-1 đang chạy (${b1[0][0]}${b1[1]}) -> kéo đủ 3 ${b1[0]}`
+        };
+      }
+
+      // 5. CẦU 1-1 XEN KẼ (Từ 4 tay xen kẽ trở lên mới xác nhận cầu 1-1 chuẩn)
+      let bridge11Signal = null;
+      if (!betDragonSignal && n >= 4) {
+        let altCount = 1;
+        for (let i = n - 1; i >= 1; i--) {
+          if (seq[i] !== seq[i - 1]) altCount++;
+          else break;
+        }
+        if (altCount >= 4) {
+          const tailShow = seq.slice(-Math.min(altCount, 6)).map((x) => (x === TAI ? "T" : "X")).join("-");
+          bridge11Signal = {
+            priority: altCount >= 5 ? 89 : 84,
+            code: "CAU_1_1",
+            side: revLast,
+            len: altCount,
+            weight: altCount >= 5 ? 2.0 : 1.8,
+            desc: `Cầu 1-1 xen kẽ chuẩn (${altCount} tay: ${tailShow}) -> đảo ${revLast}`
+          };
+        }
+      }
+
+      // 6. CẦU 2-2 (2 Tài - 2 Xỉu - 2 Tài - 2 Xỉu)
+      let bridge22Signal = null;
+      if (b3 && b2 && b1 && b3[1] === 2 && b2[1] === 2 && b1[1] === 1) {
+        bridge22Signal = {
+          priority: 87,
+          code: "CAU_2_2_TAY2",
+          side: b1[0],
+          weight: 1.9,
+          desc: `Cầu 2-2 (${b3[0][0]}2-${b2[0][0]}2-${b1[0][0]}1) -> chốt đủ cặp ${b1[0]}`
+        };
+      } else if (b3 && b2 && b1 && b3[1] === 2 && b2[1] === 2 && b1[1] === 2) {
+        const nextSide = oppositeSide(b1[0]);
+        bridge22Signal = {
+          priority: 85,
+          code: "CAU_2_2_DAO",
+          side: nextSide,
+          weight: 1.85,
+          desc: `Cầu 2-2 đủ 3 cặp (${b3[0][0]}2-${b2[0][0]}2-${b1[0][0]}2) -> đảo sang ${nextSide}`
+        };
+      }
+
+      // 7. CẦU 3-3 & CẦU 4-4 & CẦU 3-4
+      let bridge33Signal = null;
+      if (b2 && b1 && b2[1] === 3 && b1[1] >= 1 && b1[1] <= 2 && (!b3 || b3[1] >= 2)) {
+        bridge33Signal = {
+          priority: 82,
+          code: "CAU_3_3_KEO",
+          side: b1[0],
+          weight: 1.75,
+          desc: `Cầu 3-3 (${b2[0][0]}3-${b1[0][0]}${b1[1]}) -> kéo đủ 3 tay ${b1[0]}`
+        };
+      } else if (b3 && b2 && b1 && b3[1] === 3 && b2[1] === 3 && b1[1] === 3) {
+        const nextSide = oppositeSide(b1[0]);
+        bridge33Signal = {
+          priority: 86,
+          code: "CAU_3_3_DAO",
+          side: nextSide,
+          weight: 1.85,
+          desc: `Cầu 3-3 đủ 3 khối -> đảo sang ${nextSide}`
+        };
+      }
+
+      let bridge34_44Signal = null;
+      if (b2 && b1 && b2[1] === 4 && b1[1] >= 1 && b1[1] <= 3) {
+        bridge34_44Signal = {
+          priority: 83,
+          code: "CAU_4_4_KEO",
+          side: b1[0],
+          weight: 1.8,
+          desc: `Cầu 4-4 (${b2[0][0]}4-${b1[0][0]}${b1[1]}) -> kéo đủ 4 tay ${b1[0]}`
+        };
+      } else if (b3 && b2 && b1 && b3[1] === 3 && b2[1] === 4 && b1[1] >= 1 && b1[1] <= 2 && b3[0] === b1[0]) {
+        bridge34_44Signal = {
+          priority: 81,
+          code: "CAU_3_4_NHIP3",
+          side: b1[0],
+          weight: 1.75,
+          desc: `Cầu 3-4 (${b3[0][0]}3-${b2[0][0]}4-${b1[0][0]}${b1[1]}) -> kéo đủ 3 ${b1[0]}`
+        };
+      }
+
+      // 8. CẦU 2-1 & 3-1 & 2-3 (Chỉ kích hoạt khi có tối thiểu 1 vòng xác nhận)
+      let bridge21Signal = null;
+      if (!betDragonSignal && b3 && b2 && b1) {
+        if (b3[1] === 2 && b2[1] === 1 && b1[1] === 1 && b3[0] === b1[0]) {
+          bridge21Signal = {
+            priority: 84,
+            code: "CAU_2_1_TAY2",
+            side: b1[0],
+            weight: 1.8,
+            desc: `Cầu 2-1 (${b3[0][0]}2-${b2[0][0]}1-${b1[0][0]}1) -> chốt tay 2 ${b1[0]}`
+          };
+        } else if (b4 && b4[1] === 2 && b3[1] === 1 && b2[1] === 2 && b1[1] === 1 && b4[0] === b2[0]) {
+          bridge21Signal = {
+            priority: 86,
+            code: "CAU_2_1_CHUAN",
+            side: b2[0],
+            weight: 1.85,
+            desc: `Cầu 2-1 chuẩn 2 vòng (${b2[0][0]}2-${b1[0][0]}1) -> bắt ${b2[0]}`
+          };
+        }
+      }
+
+      let bridge31Signal = null;
+      if (b3 && b2 && b1) {
+        if (b4 && b4[1] === 3 && b3[1] === 1 && b2[1] === 3 && b1[1] === 1 && b4[0] === b2[0]) {
+          bridge31Signal = {
+            priority: 85,
+            code: "CAU_3_1_CHUAN",
+            side: b2[0],
+            weight: 1.8,
+            desc: `Cầu 3-1 lặp 2 vòng (${b2[0][0]}3-${b1[0][0]}1) -> bắt ${b2[0]}`
+          };
+        } else if (b3[1] === 3 && b2[1] === 1 && b1[1] >= 1 && b1[1] <= 2 && b3[0] === b1[0]) {
+          bridge31Signal = {
+            priority: 80,
+            code: "CAU_3_1_DANG_CHAY",
+            side: b1[0],
+            weight: 1.7,
+            desc: `Cầu 3-1 (${b3[0][0]}3-${b2[0][0]}1-${b1[0][0]}${b1[1]}) -> tiếp ${b1[0]}`
+          };
+        }
+      }
+
+      let bridge23Signal = null;
+      if (b3 && b2 && b1) {
+        if (b3[1] === 2 && b2[1] === 3 && b1[1] === 1 && b3[0] === b1[0]) {
+          bridge23Signal = {
+            priority: 80,
+            code: "CAU_2_3_CHAY",
+            side: b1[0],
+            weight: 1.7,
+            desc: `Cầu 2-3 (${b3[0][0]}2-${b2[0][0]}3-${b1[0][0]}1) -> chốt tay 2 ${b1[0]}`
+          };
+        } else if (b3[1] === 3 && b2[1] === 2 && b1[1] === 2) {
+          bridge23Signal = {
+            priority: 79,
+            code: "CAU_2_3_TAY3",
+            side: b1[0],
+            weight: 1.65,
+            desc: `Cầu 2-3 (${b2[0][0]}2-${b1[0][0]}2) -> kéo tay thứ 3 ${b1[0]}`
+          };
+        }
+      }
+
+      // 9. CẦU NHẢY CÓC 2 CHIỀU (3–5 Tài + 1 Xỉu -> Tài | 3–5 Xỉu + 1 Tài -> Xỉu)
+      let hopscotchSignal = null;
+      if (!betDragonSignal && b2 && b1 && b2[1] >= 3 && b2[1] <= 5 && b1[1] === 1) {
+        hopscotchSignal = {
+          priority: 75,
+          code: "NHAY_COC",
+          side: b2[0],
+          weight: 1.55,
+          desc: `Cầu Nhảy Cóc (${b2[1]} ${b2[0]} + 1 ${b1[0]}) -> hồi về ${b2[0]}`
+        };
+      }
+
+      // 10. NHỊP NGHIÊNG 7 (5/2) & 5 (4/1)
+      const tail7 = seq.slice(-7);
+      const tai7 = tail7.filter((x) => x === TAI).length;
+      const xiu7 = tail7.length - tai7;
+      let tilt7Signal = null;
+      if (tail7.length === 7) {
+        if (tai7 >= 5) tilt7Signal = { priority: 68, code: "NGHIENG_7", side: TAI, weight: 1.35, desc: `Nhịp nghiêng 7 (${tai7} Tài / ${xiu7} Xỉu) -> bắt Tài` };
+        else if (xiu7 >= 5) tilt7Signal = { priority: 68, code: "NGHIENG_7", side: XIU, weight: 1.35, desc: `Nhịp nghiêng 7 (${xiu7} Xỉu / ${tai7} Tài) -> bắt Xỉu` };
+      }
+
+      const tail5 = seq.slice(-5);
+      const tai5 = tail5.filter((x) => x === TAI).length;
+      const xiu5 = tail5.length - tai5;
+      let tilt5Signal = null;
+      if (tail5.length === 5) {
+        if (tai5 >= 4) tilt5Signal = { priority: 65, code: "NGHIENG_5", side: TAI, weight: 1.25, desc: `Nhịp nghiêng 5 (${tai5} Tài / ${xiu5} Xỉu) -> bắt Tài` };
+        else if (xiu5 >= 4) tilt5Signal = { priority: 65, code: "NGHIENG_5", side: XIU, weight: 1.25, desc: `Nhịp nghiêng 5 (${xiu5} Xỉu / ${tai5} Tài) -> bắt Xỉu` };
+      }
+
+      // 11. BẢNG TRA 3 VÁN GẦN NHẤT (Bậc thấp nhất — chỉ dùng khi chưa có cầu cấu trúc)
+      let table3Signal = null;
+      if (matchTailExact(seq, "TTX")) {
+        table3Signal = { priority: 50, code: "GAY_BET_TTX", side: XIU, weight: 1.0, desc: "Bảng 3 ván (T-T-X • Gãy bệt Tài) -> bắt Xỉu" };
+      } else if (matchTailExact(seq, "XXT")) {
+        table3Signal = { priority: 50, code: "GAY_BET_XXT", side: TAI, weight: 1.0, desc: "Bảng 3 ván (X-X-T • Gãy bệt Xỉu) -> bắt Tài" };
+      } else if (matchTailExact(seq, "TXX")) {
+        table3Signal = { priority: 50, code: "GAY_XEN_KE_TXX", side: TAI, weight: 1.0, desc: "Bảng 3 ván (T-X-X) -> bắt Tài" };
+      } else if (matchTailExact(seq, "XTT")) {
+        table3Signal = { priority: 50, code: "GAY_XEN_KE_XTT", side: XIU, weight: 1.0, desc: "Bảng 3 ván (X-T-T) -> bắt Xỉu" };
+      }
+
+      const activeSignals = [
+        betDragonSignal ? { grp: "Cầu Bệt (Rồng)", ...betDragonSignal } : null,
+        mirrorSymmetrySignal ? { grp: "Cầu Đảo Đối Xứng (2-1-1-2 / 3-1-1-3)", ...mirrorSymmetrySignal } : null,
+        pyramid123Signal ? { grp: "Cầu Kim Tự Tháp (1-2-3-2-1 / 3-2-1)", ...pyramid123Signal } : null,
+        progressive1231Signal ? { grp: "Cầu Tăng Tiến (1-1, 2-1, 3-1)", ...progressive1231Signal } : null,
+        bridge11Signal ? { grp: "Cầu 1-1 (Xen Kẽ)", ...bridge11Signal } : null,
+        bridge22Signal ? { grp: "Cầu 2-2", ...bridge22Signal } : null,
+        bridge21Signal ? { grp: "Cầu 2-1", ...bridge21Signal } : null,
+        bridge31Signal ? { grp: "Cầu 3-1", ...bridge31Signal } : null,
+        bridge33Signal ? { grp: "Cầu 3-3", ...bridge33Signal } : null,
+        bridge34_44Signal ? { grp: "Cầu 3-4 / 4-4", ...bridge34_44Signal } : null,
+        bridge23Signal ? { grp: "Cầu 2-3", ...bridge23Signal } : null,
+        hopscotchSignal ? { grp: "Cầu Nhảy Cóc (2 Chiều)", ...hopscotchSignal } : null,
+        tilt7Signal ? { grp: "Nhịp Nghiêng 7 (5/2)", ...tilt7Signal } : null,
+        tilt5Signal ? { grp: "Nhịp Nghiêng 5 (4/1)", ...tilt5Signal } : null,
+        table3Signal ? { grp: "Bảng 3 Ván", ...table3Signal } : null
+      ]
+        .filter(Boolean)
+        .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+
+      const primarySignal = activeSignals[0] || null;
+
+      return {
+        blocks,
+        b1,
+        b2,
+        b3,
+        b4,
+        betDragonSignal,
+        bridge11Signal,
+        bridge21Signal,
+        bridge31Signal,
+        bridge22Signal,
+        bridge23Signal,
+        bridge33Signal,
+        bridge34_44Signal,
+        pyramid123Signal,
+        progressive1231Signal,
+        mirrorSymmetrySignal,
+        tilt5Signal,
+        tilt7Signal,
+        hopscotchSignal,
+        table3Signal,
+        primarySignal,
+        activeSignals
+      };
+    }
+
+    // =========================================================================
+    // 2. BỐI CẢNH CHUỖI & 10 STRATEGY ĐỘC LẬP + BACKTEST 60 VÁN THỰC TẾ
+    // =========================================================================
+    function buildSeqContext(history) {
+      const seq = (Array.isArray(history) ? history : [])
+        .map((x) => x?.result)
+        .filter((r) => r === TAI || r === XIU);
+      const n = seq.length;
+      const lastResult = n > 0 ? seq[n - 1] : null;
+      const revLast = lastResult ? oppositeSide(lastResult) : XIU;
+
+      let runLen = 0;
+      if (n > 0) {
+        runLen = 1;
+        for (let i = n - 2; i >= 0; i--) {
+          if (seq[i] === lastResult) runLen++;
+          else break;
+        }
+      }
+
+      let altPairs = 0;
+      let altChecks = 0;
+      const altSlice = seq.slice(-6);
+      for (let i = 1; i < altSlice.length; i++) {
+        altChecks++;
+        if (altSlice[i] !== altSlice[i - 1]) altPairs++;
+      }
+      const altRate = altChecks > 0 ? altPairs / altChecks : 0;
+
+      const tail20 = seq.slice(-20);
+      const pTai20 = tail20.length ? tail20.filter((x) => x === TAI).length / tail20.length : 0.5;
+
+      const tail12 = seq.slice(-12);
+      const pTai12 = tail12.length ? tail12.filter((x) => x === TAI).length / tail12.length : 0.5;
+
+      // Markov bậc 1 + bậc 2 (2 tay gần nhất)
+      const tail80 = seq.slice(-80);
+      let TT = 1, TX = 1, XT = 1, XX = 1;
+      for (let i = 1; i < tail80.length; i++) {
+        const prev = tail80[i - 1];
+        const cur = tail80[i];
+        if (prev === TAI && cur === TAI) TT++;
+        else if (prev === TAI && cur === XIU) TX++;
+        else if (prev === XIU && cur === TAI) XT++;
+        else if (prev === XIU && cur === XIU) XX++;
+      }
+
+      let markovPred = revLast;
+      let markovConf = 51;
+      let markovReason = "Markov smoothing mặc định";
+      if (lastResult === TAI) {
+        const pT = TT / (TT + TX);
+        const pX = TX / (TT + TX);
+        markovPred = pT >= pX ? TAI : XIU;
+        markovConf = Math.round(clamp(Math.max(pT, pX) * 100, 50, 72));
+        markovReason = `Sau Tài: P(T)=${(pT * 100).toFixed(1)}% vs P(X)=${(pX * 100).toFixed(1)}%`;
+      } else if (lastResult === XIU) {
+        const pT = XT / (XT + XX);
+        const pX = XX / (XT + XX);
+        markovPred = pX >= pT ? XIU : TAI;
+        markovConf = Math.round(clamp(Math.max(pT, pX) * 100, 50, 72));
+        markovReason = `Sau Xỉu: P(T)=${(pT * 100).toFixed(1)}% vs P(X)=${(pX * 100).toFixed(1)}%`;
+      }
+
+      const bridges = detectAllK3Bridges(seq);
+
+      return {
+        seq,
+        n,
+        lastResult,
+        revLast,
+        runLen,
+        altRate,
+        pTai20,
+        pTai12,
+        markovPred,
+        markovConf,
+        markovReason,
+        bridges
+      };
+    }
+
+    function runAllStrategies(ctx, targetIssue = "") {
+      const results = {};
+      const br = ctx.bridges || {};
+      const primary = br.primarySignal;
+
+      // 1. BRIDGE_MASTER: Chuyên gia bắt đúng Cầu Chủ Đạo bậc cao nhất
+      const bmPred = primary?.side || ctx.markovPred || ctx.revLast || TAI;
+      results.BRIDGE_MASTER = {
+        name: "BRIDGE_MASTER",
+        prediction: bmPred,
+        local_confidence: primary ? clamp(Math.round(52 + (primary.priority - 50) * 0.45), 54, 76) : 52,
+        reason: primary ? primary.desc : `Chưa có cầu rõ -> theo Markov (${bmPred})`
+      };
+
+      // 2. FOLLOW_LAST
+      const followSig = br.betDragonSignal || br.bridge33Signal || br.bridge34_44Signal || br.tilt5Signal || br.tilt7Signal;
+      const followPred = followSig?.side || ctx.lastResult || TAI;
+      results.FOLLOW_LAST = {
+        name: "FOLLOW_LAST",
+        prediction: followPred,
+        local_confidence: followSig ? 60 : (ctx.lastResult ? 54 : 50),
+        reason: followSig?.desc || (ctx.lastResult ? `Theo ván gần nhất (${ctx.lastResult})` : "Mặc định Tài")
+      };
+
+      // 3. REVERSE_LAST
+      const revSig = br.bridge11Signal || br.bridge21Signal || br.bridge31Signal;
+      const revPred = revSig?.side || (ctx.lastResult ? oppositeSide(ctx.lastResult) : XIU);
+      results.REVERSE_LAST = {
+        name: "REVERSE_LAST",
+        prediction: revPred,
+        local_confidence: revSig ? 59 : (ctx.lastResult ? 55 : 50),
+        reason: revSig?.desc || (ctx.lastResult ? `Đảo ngược ván trước (${revPred})` : "Mặc định Xỉu")
+      };
+
+      // 4. ALTERNATING_PATTERN
+      const structSig = br.mirrorSymmetrySignal || br.pyramid123Signal || br.progressive1231Signal || br.bridge22Signal || br.bridge23Signal;
+      let altPred = revPred;
+      let altReason = `Nhịp đảo ${Math.round(ctx.altRate * 100)}%`;
+      if (structSig) {
+        altPred = structSig.side;
+        altReason = structSig.desc;
+      } else if (ctx.n >= 4 && ctx.altRate >= 0.65) {
+        altPred = ctx.revLast;
+        altReason = `Cầu 1-1 mạnh (${Math.round(ctx.altRate * 100)}%) -> đảo ${altPred}`;
+      }
+      results.ALTERNATING_PATTERN = {
+        name: "ALTERNATING_PATTERN",
+        prediction: altPred,
+        local_confidence: structSig || ctx.altRate >= 0.65 ? 61 : 52,
+        reason: altReason
+      };
+
+      // 5. RUN_BREAK
+      let runBreakPred = ctx.markovPred || revPred;
+      let runBreakReason = `Bệt ${ctx.runLen} < 4 -> theo Markov`;
+      if (br.betDragonSignal && br.betDragonSignal.isDragon) {
+        runBreakPred = br.betDragonSignal.side;
+        runBreakReason = `Cầu Bệt Rồng đang chạy -> thuận bệt ${runBreakPred}`;
+      } else if (ctx.runLen >= 4 && ctx.lastResult) {
+        runBreakPred = oppositeSide(ctx.lastResult);
+        runBreakReason = `Bệt ${ctx.lastResult} ${ctx.runLen} tay -> canh bẻ ${runBreakPred}`;
+      }
+      results.RUN_BREAK = {
+        name: "RUN_BREAK",
+        prediction: runBreakPred,
+        local_confidence: ctx.runLen >= 4 ? 57 : 52,
+        reason: runBreakReason
+      };
+
+      // 6. RUN_FOLLOW
+      const blockSig = br.betDragonSignal || br.bridge34_44Signal || br.bridge33Signal || br.bridge23Signal || br.bridge22Signal || br.hopscotchSignal;
+      let runFollowPred = ctx.markovPred || XIU;
+      let runFollowReason = `Chưa vào dây bệt -> Markov`;
+      if (blockSig) {
+        runFollowPred = blockSig.side;
+        runFollowReason = blockSig.desc;
+      } else if (ctx.lastResult && ctx.runLen >= 2) {
+        runFollowPred = ctx.lastResult;
+        runFollowReason = `Dây ${ctx.lastResult} (${ctx.runLen} tay) -> bám dây`;
+      }
+      results.RUN_FOLLOW = {
+        name: "RUN_FOLLOW",
+        prediction: runFollowPred,
+        local_confidence: blockSig || ctx.runLen >= 2 ? 59 : 51,
+        reason: runFollowReason
+      };
+
+      // 7. BIAS_MEAN_REVERSION
+      let meanPred = revPred;
+      let meanReason = `Tỉ lệ Tài 20v = ${(ctx.pTai20 * 100).toFixed(0)}% cân bằng`;
+      if (ctx.pTai20 >= 0.60) {
+        meanPred = XIU;
+        meanReason = `Tài 20v = ${(ctx.pTai20 * 100).toFixed(0)}% >= 60% -> hồi quy Xỉu`;
+      } else if (ctx.pTai20 <= 0.40) {
+        meanPred = TAI;
+        meanReason = `Tài 20v = ${(ctx.pTai20 * 100).toFixed(0)}% <= 40% -> hồi quy Tài`;
+      }
+      results.BIAS_MEAN_REVERSION = {
+        name: "BIAS_MEAN_REVERSION",
+        prediction: meanPred,
+        local_confidence: (ctx.pTai20 >= 0.60 || ctx.pTai20 <= 0.40) ? 58 : 52,
+        reason: meanReason
+      };
+
+      // 8. BIAS_MOMENTUM
+      let momPred = followPred;
+      let momReason = `Đà 12v = ${(ctx.pTai12 * 100).toFixed(0)}% trung tính`;
+      if (ctx.pTai12 >= 0.62) {
+        momPred = TAI;
+        momReason = `Đà Tài 12v = ${(ctx.pTai12 * 100).toFixed(0)}% -> thuận đà Tài`;
+      } else if (ctx.pTai12 <= 0.38) {
+        momPred = XIU;
+        momReason = `Đà Xỉu 12v = ${((1 - ctx.pTai12) * 100).toFixed(0)}% -> thuận đà Xỉu`;
+      }
+      results.BIAS_MOMENTUM = {
+        name: "BIAS_MOMENTUM",
+        prediction: momPred,
+        local_confidence: (ctx.pTai12 >= 0.62 || ctx.pTai12 <= 0.38) ? 57 : 52,
+        reason: momReason
+      };
+
+      // 9. MARKOV_TRANSITION
+      results.MARKOV_TRANSITION = {
+        name: "MARKOV_TRANSITION",
+        prediction: ctx.markovPred,
+        local_confidence: ctx.markovConf,
+        reason: ctx.markovReason
+      };
+
+      // 10. RANDOM_BALANCED_FALLBACK
+      const paritySource = String(targetIssue || ctx.n);
+      const lastDigit = Number(paritySource.slice(-1));
+      const isEven = Number.isFinite(lastDigit) ? lastDigit % 2 === 0 : ctx.n % 2 === 0;
+      const balPred = isEven ? XIU : TAI;
+      results.RANDOM_BALANCED_FALLBACK = {
+        name: "RANDOM_BALANCED_FALLBACK",
+        prediction: balPred,
+        local_confidence: 50,
+        reason: `Balanced (${isEven ? "chẵn->Xỉu" : "lẻ->Tài"})`
+      };
+
+      return results;
+    }
+
+    // Backtest 10 Strategy trực tiếp trên 60 ván thực tế gần nhất (không bị khuyết ván giữa chu kỳ)
+    function evaluateStrategiesOnSettledHistory(history, maxLookback = 60) {
+      const seq = (Array.isArray(history) ? history : [])
+        .map((x) => x?.result)
+        .filter((r) => r === TAI || r === XIU);
+
+      const records = {};
+      for (const name of STRATEGY_NAMES) records[name] = [];
+
+      if (seq.length < 6) return records;
+
+      const startIdx = Math.max(5, seq.length - maxLookback);
+      for (let i = startIdx; i < seq.length; i++) {
+        const sliceObj = seq.slice(0, i).map((r, idx) => ({ result: r, issue: String(idx) }));
+        const subCtx = buildSeqContext(sliceObj);
+        const preds = runAllStrategies(subCtx, String(i));
+        const actual = seq[i];
+
+        for (const name of STRATEGY_NAMES) {
+          const p = preds[name]?.prediction;
+          if (p === TAI || p === XIU) {
+            records[name].push(p === actual ? 1 : 0);
+          }
+        }
+      }
+      return records;
+    }
+
+    function getBacktestStats(btRecords, strategyName, windowSize = 20) {
+      const arr = btRecords?.[strategyName] || [];
+      const sliced = windowSize ? arr.slice(-windowSize) : arr;
+      const total = sliced.length;
+      const win = sliced.reduce((s, v) => s + v, 0);
+      const loss = total - win;
+      const win_rate = total > 0 ? win / total : 0.5;
+      let lossStreak = 0;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] === 0) lossStreak++;
+        else break;
+      }
+      return { strategy: strategyName, total, win, loss, win_rate, lossStreak };
+    }
+
+    function selectChampionFromBacktest(btRecords, currentChampion) {
+      const candidates = STRATEGY_NAMES
+        .filter((n) => n !== "RANDOM_BALANCED_FALLBACK")
+        .map((name) => {
+          const s15 = getBacktestStats(btRecords, name, 15);
+          const s30 = getBacktestStats(btRecords, name, 30);
+          const s60 = getBacktestStats(btRecords, name, 60);
+
+          let score =
+            0.55 * s15.win_rate +
+            0.30 * s30.win_rate +
+            0.15 * s60.win_rate;
+
+          if (name === "BRIDGE_MASTER") score += 0.03;
+          if (s15.lossStreak >= 2) score -= 0.12 * (s15.lossStreak - 1);
+          if (s15.total >= 5 && s15.win_rate < 0.45) score -= 0.12;
+          if (s15.win_rate >= 0.60) score += 0.06;
+
+          const eligible = (s15.total >= 5) && s15.lossStreak < 3;
+          return { name, score, eligible, s15, s30, s60, lossStreak: s15.lossStreak };
+        });
+
+      candidates.sort((a, b) => b.score - a.score);
+      const bestValid = candidates.find((c) => c.eligible) || candidates[0];
+      const curInfo = candidates.find((c) => c.name === currentChampion) || bestValid;
+
+      const mustSwitch =
+        !curInfo ||
+        curInfo.lossStreak >= 2 ||
+        (curInfo.s15.total >= 5 && curInfo.s15.win_rate < 0.46) ||
+        (bestValid && bestValid.score - curInfo.score >= 0.06);
+
+      const chosen = mustSwitch ? bestValid : curInfo;
+      return {
+        champion: chosen?.name || "BRIDGE_MASTER",
+        locked: !mustSwitch,
+        reason: mustSwitch
+          ? `Chọn Champion ${chosen?.name} (WR15=${((chosen?.s15?.win_rate || 0.5) * 100).toFixed(1)}%)`
+          : `Giữ Champion ${chosen?.name} (WR15=${((chosen?.s15?.win_rate || 0.5) * 100).toFixed(1)}%)`,
+        rankings: candidates
+      };
+    }
+
+    // =========================================================================
+    // 3. BẺ CẦU G2 / G3 CÓ ĐIỀU KIỆN & TỔNG HỢP CHỐT PHIÊN
+    // =========================================================================
+    function analyzeBridgePivotForMartingale(ctx, rawPrediction, state) {
+      const stepIdx = Math.min(2, Math.max(0, Number(state?.stepIndex) || 0));
+      const stepNum = stepIdx + 1;
+      const stepCode = `G${stepNum}`;
+      const stake = MARTINGALE_STEPS[stepIdx];
+
+      const primary = ctx.bridges?.primarySignal || null;
+      const b1 = ctx.bridges?.b1 || null;
+
+      if (stepIdx === 0) {
+        return {
+          stepNum: 1,
+          stepCode: "G1",
+          stake,
+          pivoted: false,
+          finalSide: rawPrediction,
+          bridgeDirection: primary?.side || ctx.lastResult || rawPrediction,
+          pivotReason: primary
+            ? `G1 (1.0 đv): Bám ${primary.grp} -> ${rawPrediction}`
+            : `G1 (1.0 đv): Đi theo tín hiệu chuẩn -> ${rawPrediction}`
+        };
+      }
+
+      // Ở G2 hoặc G3: Kiểm tra xem cầu thực tế hiện tại có đi NGƯỢC với chốt gốc hay không
+      let liveBridgeSide = null;
+      let liveBridgeLabel = "";
+
+      if (primary && primary.priority >= 72) {
+        liveBridgeSide = primary.side;
+        liveBridgeLabel = `${primary.grp} -> ${liveBridgeSide}`;
+      } else if (b1 && b1[1] >= 3) {
+        liveBridgeSide = b1[0];
+        liveBridgeLabel = `Cầu đang kéo dây ${b1[0]} (${b1[1]} tay)`;
+      }
+
+      let shouldPivot = false;
+      let pivotReason = "";
+
+      // Điều kiện 1: Cầu cấu trúc mới hình thành sau khi gãy G1/G2 chỉ thẳng sang cửa ngược lại
+      if (liveBridgeSide && liveBridgeSide !== rawPrediction) {
+        shouldPivot = true;
+        pivotReason = `BẺ CẦU ${stepCode} (${stake}đv): ${liveBridgeLabel} ngược chốt gốc (${rawPrediction}) -> bẻ sang ${liveBridgeSide}`;
+      }
+      // Điều kiện 2: Ván trước vừa bắt cửa X bị gãy và hiện tại không có cầu nào bảo vệ cửa X nữa
+      else if (
+        state?.lastFailedPred &&
+        rawPrediction === state.lastFailedPred &&
+        (!primary || primary.side !== rawPrediction)
+      ) {
+        shouldPivot = true;
+        const bentSide = oppositeSide(rawPrediction);
+        pivotReason = `BẺ CẦU ${stepCode} (${stake}đv): Tránh đâm lại cửa vừa gãy (${rawPrediction}) -> đảo sang ${bentSide}`;
+      }
+
+      const finalSide = shouldPivot
+        ? (liveBridgeSide && liveBridgeSide !== rawPrediction ? liveBridgeSide : oppositeSide(rawPrediction))
+        : rawPrediction;
+
+      if (!shouldPivot) {
+        pivotReason = `THÉP ${stepCode} (${stake}đv): Giữ đúng nhịp ${liveBridgeLabel || "cầu chính"} -> ${finalSide}`;
+      }
+
+      return {
+        stepNum,
+        stepCode,
+        stake,
+        pivoted: shouldPivot,
+        finalSide,
+        bridgeDirection: liveBridgeSide || finalSide,
+        pivotReason
+      };
+    }
+
+    function computeDeepMathMetrics(seq) {
+      const n = seq.length;
+      if (!n) {
+        return {
+          lzwCompressionRatio: 1,
+          hmmSmoothTaiProb: 0.5,
+          kalmanEstimate: 0.5,
+          lyapunovProxy: 0
+        };
+      }
+
+      const bits = seq.map((s) => (s === TAI ? "1" : "0")).join("");
+      const dict = new Map();
+      let dictSize = 2;
+      let w = "";
+      let tokens = 0;
+      for (let i = 0; i < bits.length; i++) {
+        const c = bits[i];
+        const wc = w + c;
+        if (dict.has(wc)) w = wc;
+        else {
+          tokens++;
+          dict.set(wc, dictSize++);
+          w = c;
+        }
+      }
+      if (w) tokens++;
+      const lzwCompressionRatio = +(tokens / Math.max(1, bits.length)).toFixed(3);
+
+      let pTai = 0.5;
+      let kalmanX = 0.5;
+      let kalmanP = 0.15;
+      for (let i = 0; i < n; i++) {
+        const obs = seq[i] === TAI ? 1 : 0;
+        pTai = 0.72 * pTai + 0.28 * obs;
+        const predP = kalmanP + 0.03;
+        const K = predP / (predP + 0.12);
+        kalmanX = kalmanX + K * (obs - kalmanX);
+        kalmanP = (1 - K) * predP;
+      }
+
+      const tail12 = seq.slice(-12);
+      let flips = 0;
+      for (let i = 1; i < tail12.length; i++) {
+        if (tail12[i] !== tail12[i - 1]) flips++;
+      }
+      const lyapunovProxy = +(flips / Math.max(1, tail12.length - 1)).toFixed(3);
+
+      return {
+        lzwCompressionRatio,
+        hmmSmoothTaiProb: +pTai.toFixed(3),
+        kalmanEstimate: +kalmanX.toFixed(3),
+        lyapunovProxy
+      };
+    }
+
+    function runMasterEngine(history, logs, targetIssue = "") {
+      const ctx = buildSeqContext(history);
+      const deepMath = computeDeepMathMetrics(ctx.seq);
+      const stratMap = runAllStrategies(ctx, targetIssue);
+      const btRecords = evaluateStrategiesOnSettledHistory(history, 60);
+      const champSel = selectChampionFromBacktest(btRecords, engineState.championStrategy);
+
+      const champName = champSel.champion || "BRIDGE_MASTER";
+      const champObj = stratMap[champName] || stratMap.BRIDGE_MASTER;
+      const champStats = champSel.rankings.find((r) => r.name === champName);
+
+      const primary = ctx.bridges?.primarySignal || null;
+      const activeSignals = ctx.bridges?.activeSignals || [];
+
+      // Quy tắc chốt gốc KHÔNG NHIỄU:
+      // 1. Nếu có Cầu Cấu Trúc bậc cao (priority >= 78), lấy Cầu Chủ Đạo làm trục chính (65%) + Champion (35%).
+      // 2. Chỉ cộng thêm điểm từ các cầu phụ ĐỒNG THUẬN cùng cửa với Cầu Chủ Đạo.
+      // 3. Nếu chưa có cầu rõ (priority < 78), lấy Champion (60%) + Markov/Toán sâu (40%).
+      let raw_prediction;
+      if (primary && primary.priority >= 78) {
+        let primaryScore = primary.weight;
+        for (let i = 1; i < activeSignals.length; i++) {
+          if (activeSignals[i].side === primary.side) {
+            primaryScore += 0.35;
+          }
+        }
+        const champVote = champObj.prediction === primary.side ? 0.9 : -0.65;
+        raw_prediction = (primaryScore + champVote) >= 1.2
+          ? primary.side
+          : champObj.prediction;
+      } else {
+        const scoreBoard = { [TAI]: 0, [XIU]: 0 };
+        scoreBoard[champObj.prediction] += 1.5;
+        if (primary) scoreBoard[primary.side] += primary.weight;
+        scoreBoard[ctx.markovPred] += 0.85;
+        const mathSide = deepMath.kalmanEstimate >= 0.5 ? TAI : XIU;
+        scoreBoard[mathSide] += 0.45;
+        raw_prediction = scoreBoard[TAI] >= scoreBoard[XIU] ? TAI : XIU;
+      }
+
+      const pivotInfo = analyzeBridgePivotForMartingale(ctx, raw_prediction, engineState);
+      const final_prediction = pivotInfo.finalSide;
+
+      const wr15 = champStats?.s15?.win_rate ?? 0.5;
+      const wr30 = champStats?.s30?.win_rate ?? 0.5;
+      let display_confidence =
+        52 +
+        Math.max(0, wr15 - 0.5) * 70 +
+        Math.max(0, wr30 - 0.5) * 30 +
+        (primary ? Math.min(8, (primary.priority - 60) * 0.22) : 0);
+
+      if (pivotInfo.pivoted) display_confidence += 3;
+      display_confidence = +clamp(display_confidence, 51, 82).toFixed(1);
+
+      let mode = `${pivotInfo.stepCode} (${pivotInfo.stake.toFixed(1)}đv)`;
+      if (pivotInfo.pivoted) mode += " • BẺ CẦU";
+      else if (primary) mode += ` • ${primary.grp}`;
+      else mode += ` • ${champName}`;
+
+      const activeBridgeNames = activeSignals.map((s) => `${s.grp}:${s.side}`);
+
+      return {
+        issue: targetIssue || "--",
+        raw_prediction,
+        final_prediction,
+        stepNum: pivotInfo.stepNum,
+        stepCode: pivotInfo.stepCode,
+        stake: pivotInfo.stake,
+        pivoted: pivotInfo.pivoted,
+        bridgeDirection: pivotInfo.bridgeDirection,
+        pivotReason: pivotInfo.pivotReason,
+        champion_strategy: champName,
+        champion_locked: champSel.locked,
+        champion_wr15: +(wr15 * 100).toFixed(1),
+        champion_wr30: +(wr30 * 100).toFixed(1),
+        mode,
+        display_confidence,
+        strategy_predictions: Object.fromEntries(
+          STRATEGY_NAMES.map((k) => [k, stratMap[k]?.prediction || TAI])
+        ),
+        strategy_details: stratMap,
+        strategy_rankings: champSel.rankings,
+        bt_records: btRecords,
+        bridges: ctx.bridges,
+        primary_bridge: primary,
+        active_bridges: activeBridgeNames,
+        deep_math: deepMath,
+        ctx,
+        reason: `${pivotInfo.pivotReason}${primary ? ` • Trục cầu: ${primary.desc}` : ""}`
+      };
+    }
+
+    // =========================================================================
+    // 4. UI & RENDERING
+    // =========================================================================
+    function applySavedWidgetPos() {
+      try {
+        const raw = safeReadStorage(WIDGET_POS_KEY);
+        if (!raw) return;
+        const pos = JSON.parse(raw);
+        if (typeof pos?.left === "number" && typeof pos?.top === "number") {
+          const w = robotWidget.offsetWidth || 285;
+          const h = robotWidget.offsetHeight || 135;
+          const maxX = Math.max(6, window.innerWidth - w - 6);
+          const maxY = Math.max(6, window.innerHeight - h - 6);
+          robotWidget.style.right = "auto";
+          robotWidget.style.left = `${Math.max(6, Math.min(maxX, pos.left))}px`;
+          robotWidget.style.top = `${Math.max(6, Math.min(maxY, pos.top))}px`;
+        }
+      } catch {}
+    }
+
+    function saveWidgetPos() {
+      const rect = robotWidget.getBoundingClientRect();
+      safeWriteStorage(WIDGET_POS_KEY, JSON.stringify({
+        left: Math.round(rect.left),
+        top: Math.round(rect.top)
+      }));
+    }
+
+    window.addEventListener("resize", () => {
+      if (robotWidget.style.right === "auto") applySavedWidgetPos();
+    });
+
+    function renderRoadStrip() {
+      const recent24 = settledHistory.slice(-24);
+      if (!recent24.length) {
+        roadStripDots.innerHTML = `<span style="font-size:11px;color:#64748b;">Chưa có dữ liệu chuỗi K3</span>`;
+        blockSummary.textContent = "Nhịp: --";
+        return;
+      }
+
+      roadStripDots.innerHTML = recent24.map((item) => {
+        const isTai = item.result === TAI;
+        const s = item.sum;
+        const numHtml = s !== null ? `<span class="dot-num">${s}</span>` : "";
+        return `<span class="dot-bead ${isTai ? "dot-tai" : "dot-xiu"}" title="#${item.issue}: ${item.result} [${item.numsText || ""}]"><span>${isTai ? "T" : "X"}</span>${numHtml}</span>`;
+      }).join("");
+
+      const seq = settledHistory.slice(-36).map((x) => x.result);
+      const blocks = [];
+      for (const r of seq) {
+        if (!blocks.length || blocks[blocks.length - 1][0] !== r) blocks.push([r, 1]);
+        else blocks[blocks.length - 1][1]++;
+      }
+      blockSummary.textContent = `Nhịp: ${blocks.slice(-8).map((b) => `${b[0][0]}${b[1]}`).join("-")}`;
+    }
+
+    function renderBridgesTab(out) {
+      const container = document.getElementById("bridges-live-list");
+      if (!container || !out?.bridges) return;
+      const br = out.bridges;
+      const primaryCode = br.primarySignal?.code || "";
+
+      const items = [
+        {
+          title: "1. Cầu Bệt (Rồng) • 3–4 Tay & 5+ Tay Liên Tiếp",
+          sig: br.betDragonSignal,
+          fallback: "Chưa chạm chuỗi bệt từ 3 tay liên tiếp trở lên."
+        },
+        {
+          title: "2. Cầu Đảo Đối Xứng Gương (2-1-1-2) & (3-1-1-3)",
+          sig: br.mirrorSymmetrySignal,
+          fallback: "Chưa xuất hiện cấu trúc gương 2-1-1-2 hoặc 3-1-1-3."
+        },
+        {
+          title: "3. Cầu Kim Tự Tháp (1-2-3-2-1 / 3-2-1-2-3 / 1-2-3 / 3-2-1)",
+          sig: br.pyramid123Signal,
+          fallback: "Đang theo dõi nhịp tháp 1-2-3 và đếm ngược 3-2-1."
+        },
+        {
+          title: "4. Cầu Tăng Tiến (1-1, 2-1, 3-1)",
+          sig: br.progressive1231Signal,
+          fallback: "Chưa khớp chuỗi bậc thang 1-1 -> 2-1 -> 3-1."
+        },
+        {
+          title: "5. Cầu 1-1 (Xen Kẽ Chuẩn ≥ 4 Tay)",
+          sig: br.bridge11Signal,
+          fallback: "Chưa hình thành chuỗi đảo xen kẽ 1-1 từ 4 tay trở lên."
+        },
+        {
+          title: "6. Cầu 2-2 • 2 Tài - 2 Xỉu - 2 Tài - 2 Xỉu",
+          sig: br.bridge22Signal,
+          fallback: "Chưa xuất hiện nhịp đôi 2-2 xác nhận."
+        },
+        {
+          title: "7. Cầu 2-1 • 2 Tài - 1 Xỉu / 2 Xỉu - 1 Tài",
+          sig: br.bridge21Signal,
+          fallback: "Đang theo dõi nhịp khối 2-1 lặp chu kỳ."
+        },
+        {
+          title: "8. Cầu 3-1 • 3 Tài - 1 Xỉu / 3 Xỉu - 1 Tài",
+          sig: br.bridge31Signal,
+          fallback: "Chưa xuất hiện chu kỳ 3-1."
+        },
+        {
+          title: "9. Cầu 3-3 & Cầu 3-4 / 4-4",
+          sig: br.bridge33Signal || br.bridge34_44Signal,
+          fallback: "Chưa xuất hiện khối dài 3-3, 3-4 hoặc 4-4."
+        },
+        {
+          title: "10. Cầu 2-3 & Cầu Nhảy Cóc (2 Chiều)",
+          sig: br.bridge23Signal || br.hopscotchSignal,
+          fallback: "Chưa xuất hiện nhịp 2-3 hoặc nhảy cóc 3–5 tay + 1 tay đảo."
+        },
+        {
+          title: "11. Nhịp Nghiêng 7 (5/2), Nghiêng 5 (4/1) & Bảng 3 Ván",
+          sig: br.tilt7Signal || br.tilt5Signal || br.table3Signal,
+          fallback: "Đang cân bằng phân phối ngắn hạn."
+        }
+      ];
+
+      container.innerHTML = items.map((it) => {
+        const active = Boolean(it.sig);
+        const isPrimary = active && it.sig.code === primaryCode;
+        return `
+          <div class="strat-card ${isPrimary ? "champ" : ""}">
+            <div class="strat-head">
+              <span>${isPrimary ? "👑 " : (active ? "🟢 " : "⚪ ")}${it.title}</span>
+              <span style="color:${isPrimary ? "#fde047" : (active ? "#4ade80" : "#94a3b8")};">
+                ${isPrimary ? "TRỤC CHÍNH" : (active ? "ĐỒNG THUẬN/PHỤ" : "CHỜ TÍN HIỆU")}
+              </span>
+            </div>
+            <div class="strat-meta">${active ? `${it.sig.desc} (Chốt: ${it.sig.side})` : it.fallback}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStrategiesTab(out) {
+      const container = document.getElementById("strategy-stats-list");
+      if (!container || !out) return;
+      const bt = out.bt_records || {};
+
+      container.innerHTML = STRATEGY_NAMES.map((name) => {
+        const s15 = getBacktestStats(bt, name, 15);
+        const s30 = getBacktestStats(bt, name, 30);
+        const s60 = getBacktestStats(bt, name, 60);
+        const predObj = out.strategy_details?.[name];
+        const isChamp = out.champion_strategy === name;
+
+        return `
+          <div class="strat-card ${isChamp ? "champ" : ""}">
+            <div class="strat-head">
+              <span>${isChamp ? "👑 " : ""}${name}</span>
+              <span style="color:#4ade80;">Chốt: ${predObj?.prediction || "--"} (${predObj?.local_confidence || 50}%)</span>
+            </div>
+            <div class="strat-meta">
+              15v gần nhất: <b>${(s15.win_rate * 100).toFixed(1)}%</b> (${s15.win}/${s15.total}) •
+              30v: <b>${(s30.win_rate * 100).toFixed(1)}%</b> •
+              60v: <b>${(s60.win_rate * 100).toFixed(1)}%</b> •
+              Gãy liên tiếp: <b>${s15.lossStreak}</b>
+            </div>
+            <div class="strat-meta" style="color:#93c5fd;margin-top:2px;">Lý do: ${predObj?.reason || "--"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDeepMathTab(out) {
+      const box = document.getElementById("deep-math-telemetry");
+      if (!box || !out?.deep_math) return;
+      const dm = out.deep_math;
+      box.innerHTML = `
+        <div>• <b>Nhịp thép hiện tại:</b> ${out.stepCode || "G1"} (${(out.stake || 1.0).toFixed(1)} đv) • Vốn đã gãy chờ xử lý: <b>${(engineState.cycleSpent || 0).toFixed(1)} đv</b></div>
+        <div>• <b>Trục cầu chủ đạo:</b> ${out.primary_bridge ? `${out.primary_bridge.grp} (${out.primary_bridge.desc})` : "Chưa có cầu cấu trúc — dùng Champion + Markov"}</div>
+        <div>• <b>LZW:</b> ${dm.lzwCompressionRatio} • <b>HMM P(Tài):</b> ${(dm.hmmSmoothTaiProb * 100).toFixed(1)}% • <b>Kalman:</b> ${(dm.kalmanEstimate * 100).toFixed(1)}% • <b>Độ nhiễu đảo:</b> ${(dm.lyapunovProxy * 100).toFixed(0)}%</div>
+      `;
+    }
+
+    function renderDebugTab(out) {
+      const box = document.getElementById("debug-json-box");
+      const badge = document.getElementById("debug-champ-badge");
+      if (!box || !out) return;
+      if (badge) badge.textContent = `${out.stepCode || "G1"} (${(out.stake || 1.0).toFixed(1)}đv)`;
+
+      const payload = {
+        issue: out.issue,
+        stepCode: out.stepCode,
+        stake: out.stake,
+        cycleSpent: engineState.cycleSpent || 0,
+        cycleSteps: engineState.cycleSteps || [],
+        primary_bridge: out.primary_bridge || null,
+        raw_prediction: out.raw_prediction,
+        pivoted: out.pivoted,
+        final_prediction: out.final_prediction,
+        pivotReason: out.pivotReason,
+        champion_strategy: out.champion_strategy,
+        champion_wr15: out.champion_wr15
+      };
+      box.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function renderHistoryModal() {
+      const out = activePrediction || runMasterEngine(settledHistory, evalHistory, "--");
+      const playedItems = evalHistory.filter((item) => item.correct === true || item.correct === false);
+      const wins = playedItems.filter((item) => item.correct === true).length;
+      const loses = playedItems.length - wins;
+      const winPct = playedItems.length ? ((wins / playedItems.length) * 100).toFixed(1) : "0.0";
+      const netPnl = Number(engineState.netPnl) || 0;
+
+      historyBadge.textContent = String(playedItems.length);
+      statWinEl.textContent = String(wins);
+      statLoseEl.textContent = String(loses);
+      statRateEl.textContent = `${winPct}%`;
+      statPnlEl.textContent = formatSignedPnl(netPnl);
+      statPnlEl.style.color = netPnl >= 0 ? "#4ade80" : "#f87171";
+
+      diagBar.textContent = diagText;
+      engineModePill.textContent = `${out.stepCode || "G1"} • Mức ${(out.stake || 1.0).toFixed(1)} đv`;
+      engineStatusPill.textContent = out.pivoted ? `ĐÃ BẺ CẦU → ${out.final_prediction}` : `THEO CẦU → ${out.final_prediction}`;
+
+      mValStep.textContent = `${out.stepCode || "G1"} (${(out.stake || 1.0).toFixed(1)}đv)`;
+      mSubStep.textContent = `Gãy G1/G2 thép tiếp`;
+
+      mValPivot.textContent = out.pivoted ? `BẺ SANG ${out.final_prediction}` : (out.stepNum >= 2 ? "GIỮ HƯỚNG" : "CHỜ G1");
+      mSubPivot.textContent = `Cầu: ${out.bridgeDirection || "--"}`;
+
+      mValChamp.textContent = out.champion_strategy;
+      mSubChamp.textContent = `WR15: ${out.champion_wr15 ?? 50}%`;
+
+      mValFinal.textContent = `${out.final_prediction} (${out.display_confidence}%)`;
+      mSubFinal.textContent = `Gốc: ${out.raw_prediction || out.final_prediction}`;
+
+      if (analysisSummaryBox) {
+        analysisSummaryBox.innerHTML = `<b>🧠 ${out.mode}:</b> ${out.reason}`;
+      }
+
+      ptPartStep.textContent = `${out.stepCode || "G1"} (${(out.stake || 1.0).toFixed(1)}đv) • Vốn chờ xử lý: ${(engineState.cycleSpent || 0).toFixed(1)}đv`;
+      ptPartPivot.textContent = out.pivotReason || "G1 chuẩn";
+      ptPartChamp.textContent = `${out.champion_strategy} (WR15: ${out.champion_wr15 ?? 50}%)`;
+      ptPartMath.textContent = out.primary_bridge
+        ? `Trục chính: ${out.primary_bridge.grp} -> ${out.primary_bridge.side}`
+        : `Markov: ${out.ctx?.markovPred} (${out.ctx?.markovConf}%) • HMM=${Math.round((out.deep_math?.hmmSmoothTaiProb || 0.5) * 100)}%`;
+
+      renderRoadStrip();
+      renderBridgesTab(out);
+      renderStrategiesTab(out);
+      renderDeepMathTab(out);
+      renderDebugTab(out);
+
+      if (!evalHistory.length) {
+        historyList.innerHTML = `<div class="empty-msg">Chưa có chu kỳ nào được ghi vào tổng thắng/thua. Khi gãy G1 hoặc G2 sẽ thép tiếp lên G3; chỉ khi chốt chu kỳ hoặc gãy cả 3 tay mới hiện lịch sử và cập nhật tổng (gãy 3 tay sẽ reset về G1).</div>`;
+        return;
+      }
+
+      historyList.innerHTML = evalHistory.map((item) => {
+        const isWin = item.correct === true;
+        const badgeCls = isWin ? "badge-win" : "badge-lose";
+        const pnlDelta = Number(item.cyclePnl) || 0;
+        const deltaStr = `${pnlDelta >= 0 ? "+" : ""}${pnlDelta.toFixed(2)} đv`;
+        const chainLabel = item.cycleLabel || `THẮNG ${item.stepCode || "G1"}`;
+        const badgeTxt = isWin ? `${chainLabel} (${deltaStr})` : `THUA G3 • RESET G1 (${deltaStr})`;
+        return `
+          <div class="hist-row">
+            <div class="hist-left">
+              <div class="hist-issue">
+                <span>#${item.round}</span>
+                <span class="hist-tag step">${item.cycleTrace || item.stepCode || "G1"}</span>
+                ${item.pivoted ? `<span class="hist-tag pivot">BẺ CẦU (${item.raw_prediction}→${item.final_prediction})</span>` : ""}
+                <span class="hist-tag">${item.champion_strategy}</span>
+              </div>
+              <div class="hist-meta-sub">${item.pivotReason || item.mode || ""}</div>
+              <div class="hist-detail">
+                Chốt: <b>${item.final_prediction}</b> • Về: <b>${item.actual}</b>${item.numsText ? ` [${item.numsText}]` : ""} • Lũy kế: <b>${formatSignedPnl(item.cumPnl || 0)}</b>
+              </div>
+            </div>
+            <span class="hist-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportLogsToCsv() {
+      const header = "round,cycleTrace,stake,raw_prediction,pivoted,final_prediction,actual,correct,cyclePnl,cumPnl,champion_strategy,pivotReason";
+      const rows = [...evalHistory].reverse().map((it) => {
+        return [
+          it.round,
+          `"${it.cycleTrace || it.stepCode || "G1"}"`,
+          it.stake || 1.0,
+          it.raw_prediction || it.final_prediction,
+          Boolean(it.pivoted),
+          it.final_prediction,
+          it.actual,
+          it.correct ? 1 : 0,
+          it.cyclePnl ?? 0,
+          it.cumPnl ?? 0,
+          it.champion_strategy,
+          `"${(it.pivotReason || "").replace(/"/g, "'")}"`
+        ].join(",");
+      });
+      const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `k3_v180_logs.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function initTabs() {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(`tab-${btn.dataset.tab}`);
+          if (target) target.classList.add("active");
+          renderHistoryModal();
+        });
+      });
+    }
+
+    (function enableTouchDrag() {
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function onStart(clientX, clientY) {
+        dragging = true;
+        moved = false;
+        const rect = robotWidget.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        startX = clientX;
+        startY = clientY;
+        robotWidget.style.right = "auto";
+        robotWidget.style.left = `${origLeft}px`;
+        robotWidget.style.top = `${origTop}px`;
+        robotBtn.classList.add("dragging");
+      }
+
+      function onMove(clientX, clientY, e) {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          moved = true;
+          if (e && e.cancelable) e.preventDefault();
+        }
+        const maxX = Math.max(6, window.innerWidth - robotWidget.offsetWidth - 6);
+        const maxY = Math.max(6, window.innerHeight - robotWidget.offsetHeight - 6);
+        robotWidget.style.left = `${Math.max(6, Math.min(maxX, origLeft + dx))}px`;
+        robotWidget.style.top = `${Math.max(6, Math.min(maxY, origTop + dy))}px`;
+      }
+
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        robotBtn.classList.remove("dragging");
+        if (moved) saveWidgetPos();
+      }
+
+      robotBtn.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        if (t) onStart(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        const t = e.touches[0];
+        if (t) onMove(t.clientX, t.clientY, e);
+      }, { passive: false });
+      window.addEventListener("touchend", onEnd);
+      window.addEventListener("touchcancel", onEnd);
+
+      robotBtn.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY, e));
+      window.addEventListener("mouseup", onEnd);
+    })();
+
+    historyToggleBtn.addEventListener("click", () => {
+      renderHistoryModal();
+      historyModal.classList.remove("hidden");
+    });
+    closeHistoryBtn.addEventListener("click", () => historyModal.classList.add("hidden"));
+    historyModal.addEventListener("click", (e) => {
+      if (e.target === historyModal) historyModal.classList.add("hidden");
+    });
+    exportCsvBtn.addEventListener("click", exportLogsToCsv);
+
+    clearHistoryBtn.addEventListener("click", () => {
+      settledHistory.length = 0;
+      evalHistory = [];
+      engineState = createDefaultState();
+      activePrediction = null;
+      lastSeenSettledKey = "";
+      safeRemoveStorage(STORAGE_KEY);
+      safeRemoveStorage(STATE_KEY);
+      safeRemoveStorage(SETTLED_SEQ_KEY);
+      safeRemoveStorage(LAST_KEY_STORAGE);
+      safeRemoveStorage(ACTIVE_PRED_KEY);
+      renderHistoryModal();
+      renderBubble();
+    });
+
+    // =========================================================================
+    // 5. API K3 1M & ĐỐI SOÁT CHU KỲ 3 TAY (GÃY 3 TAY MỚI GHI TỔNG & VỀ G1)
+    // =========================================================================
+    function extractDiceArray(rawVal) {
+      if (Array.isArray(rawVal)) {
+        const nums = rawVal.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 6);
+        return nums.length === 3 ? nums : [];
+      }
+      const s = String(rawVal ?? "").trim();
+      if (!s) return [];
+      const compactMatch = s.match(/^([1-6])([1-6])([1-6])$/);
+      if (compactMatch) return [Number(compactMatch[1]), Number(compactMatch[2]), Number(compactMatch[3])];
+      const sepMatch = s.match(/^([1-6])[\s,|-]+([1-6])[\s,|-]+([1-6])/);
+      if (sepMatch) return [Number(sepMatch[1]), Number(sepMatch[2]), Number(sepMatch[3])];
+      return [];
+    }
+
+    function parseHistoryItem(item) {
+      if (!item || typeof item !== "object") return null;
+      const issueRaw = item.issueNumber ?? item.issue ?? item.period ?? item.roundId ?? item.Phien ?? "";
+      const maPhien = String(issueRaw).trim();
+      if (!maPhien || !/^\d{4,}$/.test(maPhien)) return null;
+
+      const rawCode = item.number ?? item.premium ?? item.openCode ?? item.dice ?? item.result ?? item.Ket_qua ?? "";
+      const dice = extractDiceArray(rawCode);
+
+      let sum = null;
+      if (dice.length === 3) {
+        sum = dice[0] + dice[1] + dice[2];
+      } else {
+        const explicitSum = Number(item.sum ?? item.total ?? item.point);
+        if (Number.isInteger(explicitSum) && explicitSum >= 3 && explicitSum <= 18) {
+          sum = explicitSum;
+        } else if (/^\d{1,2}$/.test(String(rawCode).trim())) {
+          const n = Number(String(rawCode).trim());
+          if (n >= 3 && n <= 18) sum = n;
+        }
+      }
+
+      const side = sum !== null
+        ? (sum >= 11 ? TAI : XIU)
+        : normalizeSideToken(item.bigSmall ?? item.size ?? rawCode);
+
+      if (side !== TAI && side !== XIU) return null;
+
+      const diceText = dice.length === 3 ? dice.join("-") : "";
+      const numsText = dice.length === 3 ? `${diceText}=${sum}` : (sum !== null ? `Tổng ${sum}` : "");
+
+      return { issue: maPhien, result: side, sum, dice, diceText, numsText };
+    }
+
+    function extractHistoryList(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (!payload || typeof payload !== "object") return [];
+      const d = payload.data;
+      return (d && d.list) || payload.list || payload.items || (Array.isArray(d) ? d : []) || [];
+    }
+
+    async function fetchJsonWithFallback(targetUrl, timeoutMs = K3_API.timeoutMs) {
+      const candidates = [
+        { label: "Direct", url: targetUrl, wrapped: false },
+        { label: "Proxy1", url: `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`, wrapped: false },
+        { label: "Proxy2", url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, wrapped: true }
+      ];
+      let lastError = "Không thể kết nối API";
+      for (const c of candidates) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const start = performance.now();
+        try {
+          const res = await fetch(c.url, { method: "GET", cache: "no-store", signal: controller.signal });
+          if (!res.ok) {
+            lastError = `HTTP ${res.status}`;
+            continue;
+          }
+          const raw = await res.json();
+          const data = c.wrapped && typeof raw?.contents === "string" ? JSON.parse(raw.contents) : raw;
+          if (data && typeof data === "object") {
+            return { ok: true, source: c.label, latencyMs: Math.round(performance.now() - start), data };
+          }
+          lastError = "Dữ liệu không hợp lệ";
+        } catch (err) {
+          lastError = err?.name === "AbortError" ? "Timeout" : "Lỗi mạng/CORS";
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      return { ok: false, error: lastError, data: null };
+    }
+
+    async function getK3Snapshot(pageSize = 100) {
+      const ts = Date.now();
+      const [stateRes, histRes] = await Promise.all([
+        fetchJsonWithFallback(K3_API.state(ts)),
+        fetchJsonWithFallback(K3_API.historyPage(1, pageSize, ts))
+      ]);
+
+      const currentRaw = stateRes.ok ? (stateRes.data?.current || stateRes.data?.data?.current) : null;
+      const currentIssue = String(currentRaw?.issueNumber ?? currentRaw?.issue ?? "").trim();
+      const rawEnd = Number(currentRaw?.endTime ?? currentRaw?.end_time ?? 0) || 0;
+      const endTimeMs = rawEnd > 0 && rawEnd < 1e12 ? rawEnd * 1000 : rawEnd;
+
+      const current = {
+        issue: /^\d{4,}$/.test(currentIssue) ? currentIssue : "",
+        endTimeMs
+      };
+      const rawList = histRes.ok ? extractHistoryList(histRes.data) : [];
+      const history = Array.isArray(rawList) ? rawList.map(parseHistoryItem).filter(Boolean) : [];
+      const dedupMap = new Map();
+      for (const h of history) dedupMap.set(h.issue, h);
+      const uniqueHistory = [...dedupMap.values()].sort((a, b) => compareIssues(b.issue, a.issue));
+      const historyOk = Boolean(histRes.ok && uniqueHistory.length);
+      return {
+        ok: historyOk,
+        stateOk: Boolean(stateRes.ok),
+        historyOk,
+        source: [stateRes.ok ? stateRes.source : "", histRes.ok ? histRes.source : ""].filter(Boolean).join(" + "),
+        latencyMs: Math.max(stateRes.latencyMs || 0, histRes.latencyMs || 0),
+        error: !historyOk ? (histRes.error || "API lịch sử K3 1M không trả về kỳ hợp lệ") : "",
+        current,
+        history: uniqueHistory
+      };
+    }
+
+    function seedHistoryFromParsedList(parsedList) {
+      if (!Array.isArray(parsedList) || !parsedList.length) return;
+      const byIssue = new Map(settledHistory.map((x) => [String(x.issue), x]));
+      let changed = false;
+      for (const it of [...parsedList].reverse()) {
+        if (!it?.issue || (it.result !== TAI && it.result !== XIU)) continue;
+        const old = byIssue.get(String(it.issue));
+        const next = {
+          issue: String(it.issue),
+          result: it.result,
+          sum: it.sum ?? null,
+          dice: Array.isArray(it.dice) ? it.dice : [],
+          diceText: it.diceText || "",
+          numsText: it.numsText || ""
+        };
+        if (!old || old.result !== next.result || old.numsText !== next.numsText) {
+          byIssue.set(next.issue, next);
+          changed = true;
+        }
+      }
+      if (changed) {
+        settledHistory.splice(0, settledHistory.length, ...[...byIssue.values()].sort((a, b) => compareIssues(a.issue, b.issue)).slice(-600));
+        saveSettledHistory();
+      }
+    }
+
+    function getRemainingSeconds() {
+      if (!currentEndTimeMs) return null;
+      return Math.max(0, Math.ceil((currentEndTimeMs - Date.now()) / 1000));
+    }
+
+    function renderBubble() {
+      const now = Date.now();
+      if (outcomeMessage && now < outcomeAlertUntil) {
+        robotBubble.className = outcomeMessage.committed
+          ? (outcomeMessage.correct ? "" : "step3")
+          : (outcomeMessage.nextStep === 2 ? "step2" : "step3");
+
+        let headPred = "";
+        if (!outcomeMessage.committed) {
+          headPred = `GÃY ${outcomeMessage.stepCode} (-${outcomeMessage.stake.toFixed(1)}đv) → THÉP G${outcomeMessage.nextStep}`;
+        } else if (outcomeMessage.correct) {
+          headPred = `CHỐT ${outcomeMessage.stepCode} (+${outcomeMessage.cyclePnl.toFixed(2)}đv) • Về G1`;
+        } else {
+          headPred = `GÃY 3 TAY (${outcomeMessage.cyclePnl.toFixed(2)}đv) • RESET G1`;
+        }
+
+        robotBubble.innerHTML = `
+          <div class="bubble-issue">#${outcomeMessage.issue} • Ròng ${formatSignedPnl(engineState.netPnl)}</div>
+          <div class="bubble-pred">${headPred}</div>
+          <div class="bubble-pattern">Về: ${outcomeMessage.actual} • Chuỗi: ${outcomeMessage.cycleTrace}</div>
+          <div class="bubble-sub">${outcomeMessage.committed ? "Đã cập nhật lịch sử & tổng" : "Chưa ghi tổng — đang thép tiếp"}</div>
+          <div class="bubble-analysis">${outcomeMessage.pivotReason || ""}</div>
+        `;
+        return;
+      }
+
+      const out = activePrediction || runMasterEngine(settledHistory, evalHistory, "--");
+      const remSec = getRemainingSeconds();
+
+      if (out.stepNum === 3) robotBubble.className = "step3";
+      else if (out.stepNum === 2) robotBubble.className = "step2";
+      else if (out.pivoted) robotBubble.className = "reverse";
+      else robotBubble.className = "";
+
+      const targetIssue = out.issue && out.issue !== "--" ? `#${out.issue}` : "#--";
+      const cdText = remSec !== null ? ` • ${remSec}s` : "";
+      const pivotTag = out.pivoted ? ` • BẺ CẦU (${out.raw_prediction}→${out.final_prediction})` : "";
+
+      robotBubble.innerHTML = `
+        <div class="bubble-issue">${targetIssue}${cdText} • ${out.stepCode || "G1"} (${(out.stake || 1.0).toFixed(1)}đv)${pivotTag}</div>
+        <div class="bubble-pred">Chốt: ${out.final_prediction} (${out.display_confidence}%)</div>
+        <div class="bubble-pattern">${out.pivotReason || ""}</div>
+        <div class="bubble-sub">Vốn chờ: ${(engineState.cycleSpent || 0).toFixed(1)}đv • Ròng ${formatSignedPnl(engineState.netPnl)}</div>
+        <div class="bubble-analysis">${out.primary_bridge ? `Trục cầu: ${out.primary_bridge.desc}` : `Champion: ${out.champion_strategy} (${out.champion_wr15 || 50}%)`}</div>
+      `;
+    }
+
+    function triggerOutcomeFor4Seconds(msg) {
+      outcomeMessage = msg;
+      outcomeAlertUntil = Date.now() + 4000;
+      renderBubble();
+
+      clearTimeout(resetAlertTimer);
+      resetAlertTimer = setTimeout(() => {
+        outcomeMessage = null;
+        outcomeAlertUntil = 0;
+        renderBubble();
+      }, 4000);
+    }
+
+    function scheduleNextPoll() {
+      clearTimeout(pollTimerId);
+      pollTimerId = setTimeout(updateBot, K3_API.pollIntervalMs);
+    }
+
+    async function updateBot() {
+      if (isPolling) {
+        scheduleNextPoll();
+        return;
+      }
+      isPolling = true;
+
+      try {
+        const snap = await getK3Snapshot(100);
+        if (!snap.ok) throw new Error(snap.error || "Không lấy được lịch sử K3 1M hợp lệ");
+
+        if (snap.history.length) seedHistoryFromParsedList(snap.history);
+        currentEndTimeMs = snap.current?.endTimeMs || 0;
+
+        const latest = snap.history.length ? snap.history[0] : null;
+        const settledIssue = latest?.issue || "--";
+        const actualSide = latest?.result || null;
+        const numsText = latest?.numsText || "";
+
+        let nextIssue = snap.stateOk ? (snap.current?.issue || "") : "";
+        if ((!nextIssue || (settledIssue !== "--" && compareIssues(nextIssue, settledIssue) <= 0)) && /^\d{4,}$/.test(settledIssue)) {
+          try { nextIssue = (BigInt(settledIssue) + 1n).toString(); } catch {}
+        }
+
+        const settledKey = settledIssue !== "--" && actualSide ? `${settledIssue}:${actualSide}:${numsText}` : "";
+        if (settledKey && settledKey !== lastSeenSettledKey) {
+          lastSeenSettledKey = settledKey;
+          saveLastSeenSettledKey(settledKey);
+        }
+
+        const curStepDisplay = (engineState.stepIndex || 0) + 1;
+        diagText = `K3 1M (${snap.source} ${snap.latencyMs}ms) | Về: #${settledIssue} (${actualSide || "--"}${numsText ? ` • ${numsText}` : ""}) | Nhịp: G${curStepDisplay} (${MARTINGALE_STEPS[curStepDisplay - 1].toFixed(1)}đv)`;
+
+        if (activePrediction && activePrediction.issue !== "--" && snap.history.length) {
+          const matchedItem = snap.history.find((h) => h.issue === activePrediction.issue);
+          if (matchedItem) {
+            const evalIssue = matchedItem.issue;
+            const actual = matchedItem.result;
+            const finalPred = activePrediction.final_prediction;
+            const isCorrect = finalPred === actual;
+            const stepNum = activePrediction.stepNum || ((engineState.stepIndex || 0) + 1);
+            const stepCode = `G${stepNum}`;
+            const stake = Number(activePrediction.stake) || MARTINGALE_STEPS[stepNum - 1] || 1.0;
+
+            const prevSpent = Number(engineState.cycleSpent) || 0;
+            const prevSteps = Array.isArray(engineState.cycleSteps) ? [...engineState.cycleSteps] : [];
+            const updatedSteps = [...prevSteps, stepCode];
+            const totalSpentInCycle = +(prevSpent + stake).toFixed(2);
+            const cycleTrace = updatedSteps.join("→");
+
+            engineState.championStrategy = activePrediction.champion_strategy || engineState.championStrategy;
+            engineState.lastUpdated = new Date().toISOString();
+
+            if (isCorrect) {
+              const grossWin = +(stake * PAYOUT).toFixed(2);
+              const cyclePnl = +(grossWin - prevSpent).toFixed(2);
+              engineState.netPnl = +((Number(engineState.netPnl) || 0) + cyclePnl).toFixed(2);
+              engineState.stepIndex = 0;
+              engineState.cycleSpent = 0;
+              engineState.cycleSteps = [];
+              engineState.cycleStartIssue = null;
+              engineState.lastFailedPred = null;
+              engineState.lastFailedActual = null;
+              engineState.lastFailedBridgeCode = null;
+              saveState();
+
+              const alreadyEvaluated = evalHistory.some((item) => String(item.round) === String(evalIssue));
+              if (!alreadyEvaluated) {
+                evalHistory.unshift({
+                  round: evalIssue,
+                  actual,
+                  raw_prediction: activePrediction.raw_prediction || finalPred,
+                  pivoted: Boolean(activePrediction.pivoted),
+                  pivotReason: activePrediction.pivotReason || "",
+                  final_prediction: finalPred,
+                  stepNum,
+                  stepCode,
+                  stake,
+                  cycleTrace,
+                  cycleLabel: `THẮNG ${stepCode}`,
+                  correct: true,
+                  cyclePnl,
+                  champion_strategy: activePrediction.champion_strategy,
+                  mode: activePrediction.mode,
+                  numsText: matchedItem.numsText || "",
+                  cumPnl: Number(engineState.netPnl) || 0,
+                  time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+                });
+                saveEvalHistory();
+              }
+
+              triggerOutcomeFor4Seconds({
+                issue: evalIssue,
+                committed: true,
+                correct: true,
+                actual,
+                stepCode,
+                nextStep: 1,
+                stake,
+                cyclePnl,
+                cycleTrace,
+                pivotReason: activePrediction.pivotReason
+              });
+            } else if (stepNum < 3) {
+              engineState.stepIndex = stepNum;
+              engineState.cycleSpent = totalSpentInCycle;
+              engineState.cycleSteps = updatedSteps;
+              if (!engineState.cycleStartIssue) engineState.cycleStartIssue = evalIssue;
+              engineState.lastFailedPred = finalPred;
+              engineState.lastFailedActual = actual;
+              engineState.lastFailedBridgeCode = activePrediction.primary_bridge?.code || null;
+              saveState();
+
+              triggerOutcomeFor4Seconds({
+                issue: evalIssue,
+                committed: false,
+                correct: false,
+                actual,
+                stepCode,
+                nextStep: stepNum + 1,
+                stake,
+                cyclePnl: -totalSpentInCycle,
+                cycleTrace,
+                pivotReason: `Gãy ${stepCode} -> Thép lên G${stepNum + 1} (${MARTINGALE_STEPS[stepNum].toFixed(1)}đv) & soi cầu`
+              });
+            } else {
+              const cyclePnl = -totalSpentInCycle;
+              engineState.netPnl = +((Number(engineState.netPnl) || 0) + cyclePnl).toFixed(2);
+              engineState.stepIndex = 0;
+              engineState.cycleSpent = 0;
+              engineState.cycleSteps = [];
+              engineState.cycleStartIssue = null;
+              engineState.lastFailedPred = finalPred;
+              engineState.lastFailedActual = actual;
+              engineState.lastFailedBridgeCode = null;
+              saveState();
+
+              const alreadyEvaluated = evalHistory.some((item) => String(item.round) === String(evalIssue));
+              if (!alreadyEvaluated) {
+                evalHistory.unshift({
+                  round: evalIssue,
+                  actual,
+                  raw_prediction: activePrediction.raw_prediction || finalPred,
+                  pivoted: Boolean(activePrediction.pivoted),
+                  pivotReason: activePrediction.pivotReason || "",
+                  final_prediction: finalPred,
+                  stepNum: 3,
+                  stepCode: "G3",
+                  stake,
+                  cycleTrace,
+                  cycleLabel: "THUA G3",
+                  correct: false,
+                  cyclePnl,
+                  champion_strategy: activePrediction.champion_strategy,
+                  mode: activePrediction.mode,
+                  numsText: matchedItem.numsText || "",
+                  cumPnl: Number(engineState.netPnl) || 0,
+                  time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+                });
+                saveEvalHistory();
+              }
+
+              triggerOutcomeFor4Seconds({
+                issue: evalIssue,
+                committed: true,
+                correct: false,
+                actual,
+                stepCode: "G3",
+                nextStep: 1,
+                stake,
+                cyclePnl,
+                cycleTrace,
+                pivotReason: "Gãy đủ 3 tay (G1→G2→G3) -> Đã cập nhật tổng & reset về G1"
+              });
+            }
+
+            activePrediction = null;
+            saveActivePrediction(null);
+          } else if (settledIssue !== "--" && compareIssues(activePrediction.issue, settledIssue) < 0) {
+            activePrediction = null;
+            saveActivePrediction(null);
+          }
+        }
+
+        if (nextIssue && nextIssue !== "--" && nextIssue !== settledIssue) {
+          if (!activePrediction || activePrediction.issue !== nextIssue) {
+            const nextOut = runMasterEngine(settledHistory, evalHistory, nextIssue);
+            engineState.championStrategy = nextOut.champion_strategy;
+            saveState();
+            activePrediction = { ...nextOut, issue: nextIssue };
+            saveActivePrediction(activePrediction);
+          }
+        }
+
+        if (!historyModal.classList.contains("hidden")) {
+          renderHistoryModal();
+        } else {
+          const playedCount = evalHistory.filter((i) => i.correct === true || i.correct === false).length;
+          historyBadge.textContent = String(playedCount);
+        }
+
+        renderBubble();
+      } catch (err) {
+        diagText = `K3 1M API Lỗi: ${err?.message || "Không tải được"}`;
+        if (!historyModal.classList.contains("hidden")) renderHistoryModal();
+        renderBubble();
+      } finally {
+        isPolling = false;
+        scheduleNextPoll();
+      }
+    }
+
+    initTabs();
+    applySavedWidgetPos();
+    renderHistoryModal();
+    renderBubble();
+    updateBot();
+    setInterval(() => {
+      if (!outcomeMessage || Date.now() >= outcomeAlertUntil) renderBubble();
+    }, 1000);
+  </script>
+</body>
+</html>
